@@ -103,6 +103,41 @@ async function vectorRetrieve(q, k = retrieveK()) {
   return [...best.values()].sort((a, b) => b.score - a.score).slice(0, k)
 }
 
+/**
+ * Keyword fallback for smart search when embeddings / vector path are
+ * unavailable: tokenise the query and LIKE-match against the tools table
+ * directly (does not depend on tool_chunks being indexed).
+ */
+function keywordSearchTools(q, k = retrieveK()) {
+  const tokens = queryTokens(q)
+  if (!tokens.length) return []
+  const rows = db
+    .prepare('SELECT id, name, summary, tags, scenario FROM tools WHERE enabled = 1')
+    .all()
+  const best = []
+  for (const row of rows) {
+    const fields = [
+      ['name', row.name || '', FIELD_WEIGHT.name],
+      ['summary', row.summary || '', FIELD_WEIGHT.summary],
+      ['tags', row.tags || '', FIELD_WEIGHT.tags],
+      ['scenario', row.scenario || '', FIELD_WEIGHT.scenario]
+    ]
+    let score = 0
+    for (const token of tokens) {
+      const needle = token.toLowerCase()
+      for (const [field, text, weight] of fields) {
+        if (String(text).toLowerCase().includes(needle)) {
+          score += weight + token.length * 0.1 + (field === 'name' ? 2 : 0)
+        }
+      }
+    }
+    if (score > 0) {
+      best.push({ tool_id: row.id, chunk_id: null, score, source: 'keyword' })
+    }
+  }
+  return best.sort((a, b) => b.score - a.score).slice(0, k)
+}
+
 function rrfFuse(lists, k = rrfK(), limit = 40) {
   const scores = new Map()
   for (const list of lists) {
@@ -131,8 +166,10 @@ async function retrieveRrf(q) {
 
 module.exports = {
   keywordRetrieve,
+  keywordSearchTools,
   vectorRetrieve,
   rrfFuse,
   retrieveRrf,
-  retrieveK
+  retrieveK,
+  queryTokens
 }

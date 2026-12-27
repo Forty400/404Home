@@ -117,6 +117,9 @@ function initSchema() {
       session_id INTEGER NOT NULL,
       role TEXT NOT NULL CHECK(role IN ('user', 'assistant', 'system')),
       content TEXT NOT NULL DEFAULT '',
+      reasoning TEXT NOT NULL DEFAULT '',
+      tool_trace TEXT NOT NULL DEFAULT '',
+      thinking_ms INTEGER NOT NULL DEFAULT 0,
       prompt_tokens INTEGER NOT NULL DEFAULT 0,
       completion_tokens INTEGER NOT NULL DEFAULT 0,
       cost_cents INTEGER NOT NULL DEFAULT 0,
@@ -203,7 +206,21 @@ function initSchema() {
   `)
   migratePostsSchema()
   migrateToolsSchema()
+  migrateChatSchema()
   seedCsDefaults()
+}
+
+function migrateChatSchema() {
+  const cols = new Set(db.prepare('PRAGMA table_info(chat_messages)').all().map((c) => c.name))
+  if (!cols.has('reasoning')) {
+    db.exec(`ALTER TABLE chat_messages ADD COLUMN reasoning TEXT NOT NULL DEFAULT ''`)
+  }
+  if (!cols.has('tool_trace')) {
+    db.exec(`ALTER TABLE chat_messages ADD COLUMN tool_trace TEXT NOT NULL DEFAULT ''`)
+  }
+  if (!cols.has('thinking_ms')) {
+    db.exec(`ALTER TABLE chat_messages ADD COLUMN thinking_ms INTEGER NOT NULL DEFAULT 0`)
+  }
 }
 
 function seedCsDefaults() {

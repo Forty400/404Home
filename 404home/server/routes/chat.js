@@ -2,19 +2,54 @@ const Router = require('koa-router')
 const { db } = require('../db')
 const { userRequired, authRequired } = require('../middleware/auth')
 const { getUser, publicUser, chargeChat } = require('../services/wallet')
-const { chatCompletions, getConfig, isConfigured } = require('../services/deepseek')
+const { getConfig, isConfigured } = require('../services/deepseek')
 const llm = require('../services/llm')
+const { buildAgentSystemPrompt } = require('../services/llm/prompt')
 
 const router = new Router({ prefix: '/api/chat' })
 
 function writeSse(res, obj) {
+  if (res.writableEnded || res.destroyed) return false
   res.write(`data: ${JSON.stringify(obj)}\n\n`)
+  return true
 }
 
-/** Shared preflight for completions + stream. Returns { user, text, providerId } or null after writing ctx error. */
+/** tool_trace is stored as JSON text; never let a bad row break history reads. */
+function parseToolTrace(raw) {
+  if (!raw) return []
+  if (Array.isArray(raw)) return raw
+  try {
+    const arr = JSON.parse(raw)
+    return Array.isArray(arr) ? arr : []
+  } catch {
+    return []
+  }
+}
+
+function toolNames(trace) {
+  const names = []
+  for (const t of trace || []) {
+    if (t && t.name && !names.includes(t.name)) names.push(t.name)
+  }
+  return names
+}
+
+/** Shape a chat_messages row for the API: trace JSON -> tools/tool_trace arrays. */
+function publicMessageRow(row) {
+  const trace = parseToolTrace(row.tool_trace)
+  return {
+    ...row,
+    tools: toolNames(trace),
+    tool_trace: trace,
+    thinking_ms: Number(row.thinking_ms) || 0
+  }
+}
+
+/** Shared preflight for completions + stream. Returns { user, text, providerId, useTools } or null after writing ctx error. */
 function preflightChat(ctx) {
-  const { message, provider: providerId } = ctx.request.body || {}
+  const { message, provider: providerId, useTools: rawUseTools } = ctx.request.body || {}
   const text = String(message || '').trim()
+  const useTools = rawUseTools === false ? false : llm.toolsEnabled()
   if (!text) {
     ctx.status = 400
     ctx.body = { error: '消息不能为空', code: 'EMPTY_MESSAGE' }
@@ -58,7 +93,7 @@ function preflightChat(ctx) {
     return null
   }
 
-  return { user, text, providerId: providerId || undefined }
+  return { user, text, providerId: providerId || undefined, useTools }
 }
 
 function ensureSession(userId, sessionId, titleText) {
@@ -81,7 +116,7 @@ function ensureSession(userId, sessionId, titleText) {
   return db.prepare('SELECT * FROM chat_sessions WHERE id = ?').get(info.lastInsertRowid)
 }
 
-function buildApiMessages(sessionId, text) {
+function buildApiMessages(sessionId, text, useTools) {
   const maxHistory = getConfig().maxHistory
   const history = db
     .prepare(
@@ -92,7 +127,7 @@ function buildApiMessages(sessionId, text) {
     .all(sessionId, maxHistory)
     .reverse()
   return [
-    { role: 'system', content: '你是 404Home 提供的 DeepSeek 试用助手，回答简洁有用。' },
+    { role: 'system', content: buildAgentSystemPrompt(useTools) },
     ...history,
     { role: 'user', content: text }
   ]
@@ -188,10 +223,11 @@ router.get('/admin/sessions/:id', authRequired, async (ctx) => {
   }
   const messages = db
     .prepare(
-      `SELECT id, role, content, prompt_tokens, completion_tokens, cost_cents, created_at
+      `SELECT id, role, content, reasoning, tool_trace, thinking_ms, prompt_tokens, completion_tokens, cost_cents, created_at
        FROM chat_messages WHERE session_id = ? ORDER BY id ASC`
     )
     .all(session.id)
+    .map(publicMessageRow)
   const usage = db
     .prepare(
       `SELECT
@@ -237,10 +273,11 @@ router.get('/sessions/:id/messages', userRequired, async (ctx) => {
   }
   const messages = db
     .prepare(
-      `SELECT id, role, content, prompt_tokens, completion_tokens, cost_cents, created_at
+      `SELECT id, role, content, reasoning, tool_trace, thinking_ms, prompt_tokens, completion_tokens, cost_cents, created_at
        FROM chat_messages WHERE session_id = ? ORDER BY id ASC`
     )
     .all(session.id)
+    .map(publicMessageRow)
   ctx.body = { session, messages }
 })
 
@@ -261,7 +298,7 @@ router.delete('/sessions/:id', userRequired, async (ctx) => {
 router.post('/completions', userRequired, async (ctx) => {
   const pf = preflightChat(ctx)
   if (!pf) return
-  const { user, text, providerId } = pf
+  const { user, text, providerId, useTools } = pf
   const { sessionId } = ctx.request.body || {}
 
   let session
@@ -273,7 +310,7 @@ router.post('/completions', userRequired, async (ctx) => {
     return
   }
 
-  const apiMessages = buildApiMessages(session.id, text)
+  const apiMessages = buildApiMessages(session.id, text, useTools)
 
   db.prepare(
     `INSERT INTO chat_messages (session_id, role, content) VALUES (?, 'user', ?)`
@@ -281,24 +318,26 @@ router.post('/completions', userRequired, async (ctx) => {
 
   let result
   try {
-    result = providerId
-      ? await llm.chat({ provider: providerId, messages: apiMessages })
-      : await chatCompletions(apiMessages)
+    result = await llm.chat({ provider: providerId, messages: apiMessages, useTools })
   } catch (err) {
     ctx.status = err.status || 502
     ctx.body = { error: err.message || '上游调用失败', code: err.code || 'DEEPSEEK_UPSTREAM' }
     return
   }
 
+  const trace = result.trace || []
   const assistantInfo = db
     .prepare(
       `INSERT INTO chat_messages
-        (session_id, role, content, prompt_tokens, completion_tokens, cost_cents)
-       VALUES (?, 'assistant', ?, ?, ?, ?)`
+        (session_id, role, content, reasoning, tool_trace, thinking_ms, prompt_tokens, completion_tokens, cost_cents)
+       VALUES (?, 'assistant', ?, ?, ?, ?, ?, ?, ?)`
     )
     .run(
       session.id,
       result.content,
+      result.reasoning || '',
+      JSON.stringify(trace),
+      0,
       result.usage.prompt_tokens,
       result.usage.completion_tokens,
       result.cost_cents
@@ -323,10 +362,16 @@ router.post('/completions', userRequired, async (ctx) => {
       id: assistantInfo.lastInsertRowid,
       role: 'assistant',
       content: result.content,
+      reasoning: result.reasoning || '',
+      tools: toolNames(trace),
+      tool_trace: trace,
+      thinking_ms: 0,
       prompt_tokens: result.usage.prompt_tokens,
       completion_tokens: result.usage.completion_tokens,
       cost_cents: result.cost_cents
     },
+    steps: result.steps || 1,
+    tool_trace: trace,
     charged_cents: charged.charged_cents,
     user: publicUser(charged.user || getUser(user.id))
   }
@@ -335,7 +380,7 @@ router.post('/completions', userRequired, async (ctx) => {
 router.post('/completions/stream', userRequired, async (ctx) => {
   const pf = preflightChat(ctx)
   if (!pf) return
-  const { user, text, providerId } = pf
+  const { user, text, providerId, useTools } = pf
   const { sessionId } = ctx.request.body || {}
 
   let session
@@ -347,7 +392,7 @@ router.post('/completions/stream', userRequired, async (ctx) => {
     return
   }
 
-  const apiMessages = buildApiMessages(session.id, text)
+  const apiMessages = buildApiMessages(session.id, text, useTools)
 
   db.prepare(
     `INSERT INTO chat_messages (session_id, role, content) VALUES (?, 'user', ?)`
@@ -357,6 +402,8 @@ router.post('/completions/stream', userRequired, async (ctx) => {
   ctx.set({
     'Content-Type': 'text/event-stream; charset=utf-8',
     'Cache-Control': 'no-cache, no-transform',
+    // Tell Nginx not to buffer this response so thinking/content frames flush immediately.
+    'X-Accel-Buffering': 'no',
     Connection: 'keep-alive'
   })
   ctx.respond = false
@@ -364,25 +411,42 @@ router.post('/completions/stream', userRequired, async (ctx) => {
   const res = ctx.res
   const ac = new AbortController()
   const onClose = () => {
+    // res 'close' also fires after a normal end(); only a premature close while
+    // the stream is still running means the client disconnected (停止生成 / tab closed).
+    if (res.writableEnded) return
     try {
       ac.abort()
     } catch {
       /* ignore */
     }
   }
-  ctx.req.on('close', onClose)
+  res.on('close', onClose)
 
   try {
     writeSse(res, { type: 'meta', sessionId: session.id })
 
     let result = null
+    // Wall time the user spent looking at "思考中…" (first thinking frame -> first answer token).
+    let thinkingStartedAt = 0
+    let thinkingMs = 0
     for await (const ev of llm.chatStream({
       provider: providerId,
       messages: apiMessages,
-      signal: ac.signal
+      signal: ac.signal,
+      useTools
     })) {
       if (ev.type === 'delta') {
+        if (thinkingStartedAt && !thinkingMs) {
+          thinkingMs = Math.max(1, Date.now() - thinkingStartedAt)
+        }
         writeSse(res, { type: 'delta', content: ev.content })
+      } else if (ev.type === 'thinking') {
+        if (!thinkingStartedAt) thinkingStartedAt = Date.now()
+        writeSse(res, { type: 'thinking', content: ev.content })
+      } else if (ev.type === 'tool_call') {
+        writeSse(res, { type: 'tool_call', step: ev.step, calls: ev.calls })
+      } else if (ev.type === 'tool_result') {
+        writeSse(res, { type: 'tool_result', step: ev.step, results: ev.results })
       } else if (ev.type === 'result') {
         result = ev
       }
@@ -397,15 +461,23 @@ router.post('/completions/stream', userRequired, async (ctx) => {
       return
     }
 
+    if (thinkingStartedAt && !thinkingMs) {
+      thinkingMs = Math.max(1, Date.now() - thinkingStartedAt)
+    }
+
+    const trace = result.trace || []
     const assistantInfo = db
       .prepare(
         `INSERT INTO chat_messages
-          (session_id, role, content, prompt_tokens, completion_tokens, cost_cents)
-         VALUES (?, 'assistant', ?, ?, ?, ?)`
+          (session_id, role, content, reasoning, tool_trace, thinking_ms, prompt_tokens, completion_tokens, cost_cents)
+         VALUES (?, 'assistant', ?, ?, ?, ?, ?, ?, ?)`
       )
       .run(
         session.id,
         result.content,
+        result.reasoning || '',
+        JSON.stringify(trace),
+        thinkingMs,
         result.usage.prompt_tokens,
         result.usage.completion_tokens,
         result.cost_cents
@@ -429,25 +501,34 @@ router.post('/completions/stream', userRequired, async (ctx) => {
         id: assistantInfo.lastInsertRowid,
         role: 'assistant',
         content: result.content,
+        reasoning: result.reasoning || '',
+        tools: toolNames(trace),
+        tool_trace: trace,
+        thinking_ms: thinkingMs,
         prompt_tokens: result.usage.prompt_tokens,
         completion_tokens: result.usage.completion_tokens,
         cost_cents: result.cost_cents
       },
+      steps: result.steps || 1,
+      tool_trace: trace,
       charged_cents: charged.charged_cents,
       user: publicUser(charged.user || getUser(user.id))
     })
   } catch (err) {
-    try {
-      writeSse(res, {
-        type: 'error',
-        error: err.message || '上游调用失败',
-        code: err.code || 'DEEPSEEK_UPSTREAM'
-      })
-    } catch {
-      /* ignore write after close */
+    // Client closed the stream (停止生成): upstream already aborted, skip trailing SSE.
+    if (err?.name !== 'AbortError') {
+      try {
+        writeSse(res, {
+          type: 'error',
+          error: err.message || '上游调用失败',
+          code: err.code || 'DEEPSEEK_UPSTREAM'
+        })
+      } catch {
+        /* ignore write after close */
+      }
     }
   } finally {
-    ctx.req.off('close', onClose)
+    res.off('close', onClose)
     try {
       res.end()
     } catch {

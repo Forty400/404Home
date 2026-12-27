@@ -121,14 +121,35 @@ describe('smart-search P0', () => {
     assert.equal(res.data.code, 'INVALID_QUERY')
   })
 
-  it('TC-07: embedding not configured → 503', async () => {
+  it('TC-07: embedding not configured → keyword fallback, no 503 for visitors', async () => {
     process.env.EMBEDDING_STUB = '0'
     delete process.env.EMBEDDING_API_KEY
     const res = await api.request('POST', '/api/smart-search', {
       body: { q: '海报' }
     })
-    assert.equal(res.status, 503)
-    assert.equal(res.data.code, 'EMBEDDING_NOT_CONFIGURED')
+    assert.equal(res.status, 200)
+    assert.equal(res.data.meta.degraded, true)
+    assert.equal(res.data.meta.mode, 'keyword')
+    assert.ok(res.data.meta.notice)
+    assert.ok(Array.isArray(res.data.items))
+    for (const item of res.data.items) {
+      assert.ok(item.reason && String(item.reason).trim())
+    }
+  })
+
+  it('TC-07b: degraded keyword path still answers a full-sentence need', async () => {
+    process.env.EMBEDDING_STUB = '0'
+    delete process.env.EMBEDDING_API_KEY
+    const res = await api.request('POST', '/api/smart-search', {
+      body: { q: '帮我做一份年终汇报PPT' }
+    })
+    assert.equal(res.status, 200)
+    const names = res.data.items.map((it) => it.tool.name)
+    assert.ok(names.length >= 1 && names.length <= 5)
+    assert.ok(
+      names.some((n) => /AiPPT|Gamma|讯飞智文/i.test(n)),
+      `expected a PPT tool in ${names.join(', ')}`
+    )
   })
 
   it('TC-08: no hits → 200 empty items', async () => {

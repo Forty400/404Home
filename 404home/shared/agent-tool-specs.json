@@ -1,0 +1,48 @@
+[
+  {
+    "name": "search_tools",
+    "description": "在 404Home 收录的 AI 工具库里按自然语言需求检索工具（双路召回 + RRF + 精排），返回 top-5 工具与命中理由。当用户想找某类 AI 工具、或问某工具是否被收录时调用。",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "query": {
+          "type": "string",
+          "description": "自然语言检索需求或关键词，例如 \"免费的 AI 绘画工具\"、\"DeepSeek\"、\"长文本对话\""
+        },
+        "limit": {
+          "type": "integer",
+          "description": "最多返回多少条，1~8，默认 5"
+        }
+      },
+      "required": ["query"]
+    }
+  },
+  {
+    "name": "get_tool_detail",
+    "description": "按 id 或 slug 获取 404Home 工具库中某个工具的详细信息（简介、链接、分类、标签、价格说明、适用场景）。idOrSlug 从 search_tools 的结果里取。",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "idOrSlug": {
+          "type": "string",
+          "description": "工具的数字 id 或唯一 slug，例如 \"5\" 或 \"deepseek\""
+        }
+      },
+      "required": ["idOrSlug"]
+    }
+  },
+  {
+    "name": "list_tools_by_tag",
+    "description": "按标签过滤 404Home 工具库（忽略大小写，包含匹配），返回该标签下最多 10 个工具。当用户想按分类/标签批量看工具时调用。",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "tag": {
+          "type": "string",
+          "description": "标签名，例如 \"视频\"、\"编程\"、\"PPT\"、\"Agent\""
+        }
+      },
+      "required": ["tag"]
+    }
+  }
+]

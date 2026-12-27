@@ -1,9 +1,11 @@
 const { db, parseTool } = require('../db')
 const { isConfigured } = require('./embeddings')
-const { retrieveRrf } = require('./toolRetrieve')
+const { rrfFuse, keywordRetrieve, keywordSearchTools, vectorRetrieve } = require('./toolRetrieve')
 const { rerank } = require('./toolRerank')
 
 const TOP_N = () => Math.max(1, Number(process.env.RERANK_TOP_N || 5))
+const KEYWORD_FALLBACK_NOTICE = '智能检索暂不可用，已按关键词搜索'
+const KEYWORD_FALLBACK_REASON = '关键词兜底：按名称/简介/标签命中'
 
 function loadTools(ids) {
   if (!ids.length) return new Map()
@@ -33,6 +35,35 @@ function toItem(rank, score, reason, tool) {
   }
 }
 
+function hitsToItems(hits, topN, reasonFor) {
+  const tools = loadTools(hits.map((h) => h.tool_id))
+  return hits
+    .map((h) => ({ ...h, tool: tools.get(h.tool_id) }))
+    .filter((c) => c.tool)
+    .slice(0, topN)
+    .map((c, i) => toItem(i + 1, c.score, reasonFor(c, i), c.tool))
+}
+
+/**
+ * Degraded path: no embedding key / vector upstream down. Never throws for
+ * visitor traffic — answers from the tools table with keyword matching.
+ */
+function keywordFallback(q, notice = KEYWORD_FALLBACK_NOTICE) {
+  const hits = keywordSearchTools(q)
+  const items = hitsToItems(hits, TOP_N(), () => KEYWORD_FALLBACK_REASON)
+  return {
+    items,
+    meta: {
+      degraded: true,
+      mode: 'keyword',
+      keywordHits: hits.length,
+      vectorHits: 0,
+      rrfCandidates: hits.length,
+      notice
+    }
+  }
+}
+
 /**
  * @param {{ q: string, rerank?: boolean }} opts
  */
@@ -46,30 +77,40 @@ async function smartSearch(opts = {}) {
   }
 
   if (!isConfigured()) {
-    const err = new Error('Embedding API Key 未配置')
-    err.status = 503
-    err.code = 'EMBEDDING_NOT_CONFIGURED'
-    throw err
+    return keywordFallback(q)
   }
 
   const chunkCount = db.prepare('SELECT COUNT(*) AS n FROM tool_chunks').get().n
   if (!chunkCount) {
-    const { reindexAllTools } = require('./toolIndex')
-    await reindexAllTools()
+    try {
+      const { reindexAllTools } = require('./toolIndex')
+      await reindexAllTools()
+    } catch {
+      return keywordFallback(q)
+    }
   }
 
-  const hits = await retrieveRrf(q)
+  let hits
+  let keywordHits = 0
+  let vectorHits = 0
+  try {
+    const kw = keywordRetrieve(q)
+    const vec = await vectorRetrieve(q)
+    keywordHits = kw.length
+    vectorHits = vec.length
+    hits = rrfFuse([kw, vec])
+  } catch {
+    return keywordFallback(q, '向量服务暂不可用，已按关键词搜索')
+  }
+
   const meta = {
     degraded: false,
-    keywordHits: 0,
-    vectorHits: 0,
-    rrfCandidates: hits.length
+    mode: 'hybrid',
+    keywordHits,
+    vectorHits,
+    rrfCandidates: hits.length,
+    notice: ''
   }
-
-  // rough counts from fused list sources aren't stored; leave 0 or recompute cheaply
-  const { keywordRetrieve, vectorRetrieve } = require('./toolRetrieve')
-  meta.keywordHits = keywordRetrieve(q).length
-  meta.vectorHits = (await vectorRetrieve(q)).length
 
   if (!hits.length) {
     return { items: [], meta }
@@ -79,15 +120,12 @@ async function smartSearch(opts = {}) {
   const candidates = hits
     .map((h) => ({ ...h, tool: tools.get(h.tool_id) }))
     .filter((c) => c.tool)
-
-  const wantRerank = opts.rerank !== false && process.env.SMART_SEARCH_RERANK !== '0'
   const topN = TOP_N()
 
+  const wantRerank = opts.rerank !== false && process.env.SMART_SEARCH_RERANK !== '0'
   if (!wantRerank) {
     return {
-      items: candidates.slice(0, topN).map((c, i) =>
-        toItem(i + 1, c.score, '精排关闭：RRF', c.tool)
-      ),
+      items: candidates.slice(0, topN).map((c, i) => toItem(i + 1, c.score, '精排关闭：RRF', c.tool)),
       meta: { ...meta, degraded: true }
     }
   }
@@ -113,4 +151,4 @@ async function smartSearch(opts = {}) {
   }
 }
 
-module.exports = { smartSearch }
+module.exports = { smartSearch, keywordFallback }

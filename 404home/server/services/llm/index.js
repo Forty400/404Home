@@ -5,11 +5,8 @@ const {
   isProviderConfigured,
   buildDeepseek
 } = require('./providers')
-const {
-  chatCompletions: openaiChat,
-  chatStream: openaiStream,
-  usageToCents
-} = require('./openaiCompat')
+const { usageToCents } = require('./openaiCompat')
+const { runAgentChat, runAgentStream, toolsEnabled, TOOL_NAMES } = require('./agent')
 
 function getConfig() {
   const p = buildDeepseek()
@@ -54,7 +51,11 @@ function getStatus() {
   }
 }
 
-async function chat({ provider: providerId, messages } = {}) {
+/**
+ * Chat completion with optional function-calling agent loop.
+ * opts: { useTools?: boolean, maxSteps?: number }
+ */
+async function chat({ provider: providerId, messages, useTools, maxSteps } = {}) {
   const provider = resolveProvider(providerId)
   if (!isProviderConfigured(provider)) {
     const err = new Error('DeepSeek API Key 未配置')
@@ -62,10 +63,14 @@ async function chat({ provider: providerId, messages } = {}) {
     err.code = 'DEEPSEEK_NOT_CONFIGURED'
     throw err
   }
-  return openaiChat(provider, messages)
+  return runAgentChat(provider, messages, { useTools, maxSteps })
 }
 
-async function* chatStream({ provider: providerId, messages, signal } = {}) {
+/**
+ * Streaming chat with optional function-calling agent loop.
+ * Yields: delta / tool_call / tool_result / result.
+ */
+async function* chatStream({ provider: providerId, messages, signal, useTools, maxSteps } = {}) {
   const provider = resolveProvider(providerId)
   if (!isProviderConfigured(provider)) {
     const err = new Error('DeepSeek API Key 未配置')
@@ -73,7 +78,7 @@ async function* chatStream({ provider: providerId, messages, signal } = {}) {
     err.code = 'DEEPSEEK_NOT_CONFIGURED'
     throw err
   }
-  yield* openaiStream(provider, messages, { signal })
+  yield* runAgentStream(provider, messages, { signal, useTools, maxSteps })
 }
 
 module.exports = {
@@ -84,5 +89,7 @@ module.exports = {
   resolveProvider,
   getConfig,
   isConfigured,
-  usageToCents
+  usageToCents,
+  toolsEnabled,
+  toolNames: TOOL_NAMES
 }

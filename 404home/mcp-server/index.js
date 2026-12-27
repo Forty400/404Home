@@ -3,6 +3,7 @@
  * 404Home MCP Server — read-only tools over HTTP API.
  * Requires API running (default http://127.0.0.1:3001).
  */
+import { readFileSync } from 'node:fs'
 import { Server } from '@modelcontextprotocol/sdk/server/index.js'
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'
 import {
@@ -11,6 +12,11 @@ import {
 } from '@modelcontextprotocol/sdk/types.js'
 
 const API = (process.env.SMART_SEARCH_API || 'http://127.0.0.1:3001').replace(/\/$/, '')
+
+// Shared with the in-site agent (server/services/llm/tools.js) — one schema, two hosts.
+const TOOL_SPECS = JSON.parse(
+  readFileSync(new URL('../shared/agent-tool-specs.json', import.meta.url), 'utf8')
+)
 
 async function api(method, path, body) {
   const res = await fetch(`${API}${path}`, {
@@ -31,35 +37,11 @@ const server = new Server(
 )
 
 server.setRequestHandler(ListToolsRequestSchema, async () => ({
-  tools: [
-    {
-      name: 'search_tools',
-      description: '智能检索 404Home 工具库，返回 top-5 与命中理由',
-      inputSchema: {
-        type: 'object',
-        properties: { query: { type: 'string', description: '自然语言查询' } },
-        required: ['query']
-      }
-    },
-    {
-      name: 'get_tool_detail',
-      description: '按 id 或 slug 获取单个工具详情',
-      inputSchema: {
-        type: 'object',
-        properties: { idOrSlug: { type: 'string' } },
-        required: ['idOrSlug']
-      }
-    },
-    {
-      name: 'list_tools_by_tag',
-      description: '按标签过滤工具列表',
-      inputSchema: {
-        type: 'object',
-        properties: { tag: { type: 'string' } },
-        required: ['tag']
-      }
-    }
-  ]
+  tools: TOOL_SPECS.map((spec) => ({
+    name: spec.name,
+    description: spec.description,
+    inputSchema: spec.parameters
+  }))
 }))
 
 server.setRequestHandler(CallToolRequestSchema, async (request) => {
