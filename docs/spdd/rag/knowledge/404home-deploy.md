@@ -18,7 +18,7 @@ updated: 2026-10-21
 - 进程：pm2 `404home-api`（Koa :3001）
 - Web：Nginx 80，`server_name` 含域名；`/api` 反代到 3001，SPA `try_files`
 - SSH：`ssh ubuntu@111.230.147.223`（账号密码见本地 `404home/deploy.local.md`）
-- 最近部署：2026-10-23（自定义 favicon 替换 Vue 默认标；前端 `app.a634d7af.js`；API health ok）
+- 最近部署：2026-12-20（首页改版 v2 + 智能检索关键词兜底；前端 `app.403a5fda.js`；API health ok；线上 `.env` 无 `EMBEDDING_API_KEY`、`tool_chunks` 为空 → `/api/smart-search` 走关键词兜底返回 `meta.degraded=true`；配 Key 后需在 `server/` 跑 `npm run reindex:tools`；线上 posts 封面字段已按 topic 重映射）
 
 ## 域名与 HTTPS（ICP 已通过）
 

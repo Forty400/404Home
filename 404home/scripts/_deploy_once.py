@@ -78,7 +78,7 @@ rm -rf dist
 mv {extract}/dist dist
 mkdir -p server/data
 if command -v rsync >/dev/null 2>&1; then
-  rsync -a --delete --exclude '.env' --exclude 'data/' --exclude 'node_modules/' {extract}/server/ server/
+  rsync -a --delete --exclude '.env' --exclude 'data/' --exclude 'node_modules/' --exclude 'ingest/status.json' {extract}/server/ server/
 else
   find server -mindepth 1 -maxdepth 1 ! -name '.env' ! -name 'data' ! -name 'node_modules' -exec rm -rf {{}} +
   cp -a {extract}/server/. server/
