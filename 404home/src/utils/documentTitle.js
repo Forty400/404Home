@@ -5,7 +5,7 @@ const FALLBACK_BY_NAME = {
   category: '工具分类',
   'tool-detail': '工具详情',
   search: '搜索工具',
-  news: '每日资讯',
+  news: 'AI 资讯',
   'news-detail': '资讯',
   tutorials: '教程资源',
   'tutorial-detail': '教程',

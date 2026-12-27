@@ -5,9 +5,19 @@
       class="cs-fab"
       type="button"
       aria-label="打开客服"
+      title="在线客服"
       @click="openWidget"
     >
-      客服
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path
+          d="M21 12a8.5 8.5 0 0 1-12.3 7.6L3 21l1.4-5.4A8.5 8.5 0 1 1 21 12z"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.9"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+      </svg>
     </button>
 
     <div v-if="open" class="cs-backdrop" @click="closeWidget" />
@@ -96,15 +106,35 @@ export default {
   right: 20px;
   bottom: 20px;
   z-index: 40;
-  width: 52px;
-  height: 52px;
+  width: 46px;
+  height: 46px;
+  padding: 0;
   border-radius: 50%;
   border: none;
-  background: var(--accent);
-  color: var(--on-accent);
-  box-shadow: var(--shadow);
+  background: #0f172a;
+  color: #fff;
+  box-shadow: 0 14px 28px -12px rgba(15, 23, 42, 0.55);
   cursor: pointer;
-  font-weight: 600;
+  display: grid;
+  place-items: center;
+  transition: background 0.15s ease;
+}
+
+.cs-fab:hover {
+  background: var(--accent);
+}
+
+.cs-fab svg {
+  width: 19px;
+  height: 19px;
+}
+
+html[data-theme='dark'] .cs-fab {
+  background: var(--accent);
+}
+
+html[data-theme='dark'] .cs-fab:hover {
+  background: color-mix(in srgb, var(--accent) 82%, #fff);
 }
 
 .cs-backdrop {
@@ -258,8 +288,15 @@ export default {
   }
 
   .cs-fab {
-    right: 16px;
-    bottom: 16px;
+    right: 14px;
+    bottom: 14px;
+    width: 42px;
+    height: 42px;
+  }
+
+  .cs-fab svg {
+    width: 18px;
+    height: 18px;
   }
 }
 </style>

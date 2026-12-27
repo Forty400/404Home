@@ -25,7 +25,7 @@
         >首页</RouterLink>
         <RouterLink to="/trial" @click="navOpen = false">DeepSeek 试用</RouterLink>
         <RouterLink to="/smart-search" @click="navOpen = false">智能检索</RouterLink>
-        <RouterLink to="/news" @click="navOpen = false">每日资讯</RouterLink>
+        <RouterLink to="/news" @click="navOpen = false">AI 资讯</RouterLink>
         <RouterLink to="/tutorials" @click="navOpen = false">教程资源</RouterLink>
         <RouterLink to="/about" @click="navOpen = false">关于</RouterLink>
         <div class="nav-auth">
@@ -226,7 +226,7 @@ export default {
   display: inline-flex;
   align-items: baseline;
   gap: 4px;
-  font-family: var(--font-display);
+  font-family: var(--font-serif);
   font-size: 1.55rem;
   letter-spacing: -0.03em;
 }
@@ -351,6 +351,8 @@ export default {
 @media (max-width: 820px) {
   .nav-toggle {
     display: flex;
+    order: 1;
+    margin-left: 0;
   }
 
   .nav {
@@ -381,7 +383,7 @@ export default {
   }
 
   .header-actions {
-    margin-left: 0;
+    margin-left: auto;
     width: auto;
     order: 0;
     padding-bottom: 0;

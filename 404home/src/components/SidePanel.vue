@@ -1,7 +1,7 @@
 <template>
   <aside class="sidebar card-panel">
     <section>
-      <h3>每日资讯</h3>
+      <h3>AI 资讯</h3>
       <ul>
         <li v-for="item in news" :key="item.id">
           <RouterLink :to="`/news/${item.id}`">{{ item.title }}</RouterLink>

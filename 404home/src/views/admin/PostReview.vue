@@ -8,6 +8,7 @@
       <table class="table">
         <thead>
           <tr>
+            <th>封面</th>
             <th>标题</th>
             <th>来源 bot</th>
             <th>出处</th>
@@ -17,6 +18,9 @@
         </thead>
         <tbody>
           <tr v-for="post in posts" :key="post.id">
+            <td>
+              <PostCover class="row-cover" :post="post" size="sm" />
+            </td>
             <td>
               <strong>{{ post.title }}</strong>
               <div class="sub">{{ post.summary }}</div>
@@ -47,9 +51,11 @@
 <script>
 import { onMounted, ref } from 'vue'
 import { api } from '@/api'
+import PostCover from '@/components/PostCover.vue'
 
 export default {
   name: 'AdminPostReview',
+  components: { PostCover },
   setup() {
     const posts = ref([])
     const error = ref('')
@@ -91,6 +97,11 @@ h1 { margin: 0 0 6px; font-family: var(--font-display); }
 .hint { margin: 0; color: var(--ink-soft); font-size: 0.9rem; }
 .sub { color: var(--ink-soft); font-size: 0.84rem; margin-top: 4px; }
 .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.row-cover {
+  width: 84px;
+  aspect-ratio: 16 / 11;
+  border-radius: 8px;
+}
 .empty { padding: 16px; color: var(--ink-soft); }
 .error { color: #b91c1c; }
 </style>

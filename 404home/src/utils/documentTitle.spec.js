@@ -5,8 +5,8 @@ import path from 'node:path'
 
 describe('resolveDocumentTitle', () => {
   it('TC-04: uses meta.title and site suffix', () => {
-    expect(resolveDocumentTitle({ name: 'news', meta: { title: '每日资讯' } })).toBe(
-      '每日资讯 · 404Home'
+    expect(resolveDocumentTitle({ name: 'news', meta: { title: 'AI 资讯' } })).toBe(
+      'AI 资讯 · 404Home'
     )
     expect(resolveDocumentTitle({ name: 'trial', meta: { title: 'DeepSeek 试用' } })).toBe(
       'DeepSeek 试用 · 404Home'

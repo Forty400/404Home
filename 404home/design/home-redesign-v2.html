@@ -1,0 +1,859 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>404Home 首页改版 · 视觉稿与方案</title>
+<style>
+/* ============================================================
+   0. 文档壳
+   ============================================================ */
+:root {
+  --sans: "IBM Plex Sans", "PingFang SC", "Microsoft YaHei", "Noto Sans SC", "Segoe UI", sans-serif;
+  --serif: "Fraunces", "Iowan Old Style", "Palatino Linotype", Georgia, "Songti SC", serif;
+  --mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --ink: #0F172A;
+  --soft: #5B667A;
+  --accent: #4D6BFE;
+  --accent-soft: #EDF1FE;
+  --hot: #C2410C;
+  --line: rgba(15, 23, 42, 0.08);
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  font-family: var(--sans);
+  color: var(--ink);
+  background-color: #EEF1F7;
+  background-image: radial-gradient(rgba(15, 23, 42, 0.07) 1px, transparent 1px);
+  background-size: 26px 26px;
+  -webkit-font-smoothing: antialiased;
+  font-size: 14px;
+  line-height: 1.6;
+}
+.doc { max-width: 1340px; margin: 0 auto; padding: 46px 28px 80px; }
+.doc-hd { margin-bottom: 22px; }
+.doc-kicker { font-family: var(--serif); font-size: 11.5px; letter-spacing: 0.2em; color: var(--accent); font-weight: 700; }
+.doc-hd h1 { margin: 10px 0 12px; font-size: 34px; line-height: 1.25; letter-spacing: -0.02em; font-weight: 750; }
+.doc-sub { margin: 0; max-width: 780px; color: #47546C; font-size: 14.5px; line-height: 1.75; }
+.doc-tags { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 16px; }
+.doc-tags span { font-size: 12px; background: #fff; border: 1px solid var(--line); padding: 5px 12px; border-radius: 999px; color: #44506B; }
+
+.why { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 22px 0 26px; }
+.why-item { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 14px 16px; font-size: 12.5px; line-height: 1.65; display: grid; gap: 6px; }
+.why-item p { margin: 0; color: #4A566E; }
+.why-item b { display: inline-block; font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 5px; margin-right: 6px; vertical-align: 1px; }
+.why-item .old b { background: #FDECEC; color: #B42318; }
+.why-item .new b { background: #E4F5EF; color: #0B7C6F; }
+
+.panel { background: #FCFDFF; border: 1px solid rgba(15, 23, 42, 0.06); border-radius: 24px; padding: 22px 26px 26px; margin-bottom: 26px; box-shadow: 0 26px 60px -44px rgba(15, 23, 42, 0.4); }
+.panel-hd { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
+.panel-hd .no { font-family: var(--serif); font-size: 13px; font-weight: 700; color: var(--accent); letter-spacing: 0.08em; }
+.panel-hd h2 { margin: 0; font-size: 19px; font-weight: 700; letter-spacing: -0.01em; }
+.panel-hd .hint { font-size: 12.5px; color: #6B7890; margin-left: auto; }
+
+.frame { border: 1px solid rgba(15, 23, 42, 0.1); border-radius: 16px; overflow: hidden; background: #fff; box-shadow: 0 20px 50px -32px rgba(15, 23, 42, 0.45); }
+.frame-bar { display: flex; align-items: center; gap: 6px; height: 34px; padding: 0 12px; background: #F3F5F9; border-bottom: 1px solid rgba(15, 23, 42, 0.07); }
+.frame-bar i { width: 9px; height: 9px; border-radius: 50%; background: #F2B8B5; }
+.frame-bar i:nth-child(2) { background: #F5D69B; }
+.frame-bar i:nth-child(3) { background: #A9D9C0; }
+.frame-bar .url { margin-left: 10px; font-size: 11.5px; color: #78849A; background: #fff; border: 1px solid rgba(15, 23, 42, 0.07); padding: 2px 12px; border-radius: 999px; }
+.frame.mf { width: 396px; max-width: 100%; margin: 0 auto; border-radius: 26px; position: relative; }
+.frame.mf .view { width: 100%; }
+.frame.mf .view.m { max-height: 1520px; overflow: hidden; }
+.mf-fade { position: absolute; left: 0; right: 0; bottom: 0; height: 156px; background: linear-gradient(180deg, rgba(255, 255, 255, 0) 0%, #fff 70%); display: flex; align-items: flex-end; justify-content: center; padding-bottom: 14px; font-size: 12px; color: #6B7890; pointer-events: none; }
+
+.notes { margin: 16px 0 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 24px; font-size: 12.5px; color: #4A566E; line-height: 1.7; }
+.notes li { padding-left: 16px; position: relative; }
+.notes li::before { content: ""; position: absolute; left: 2px; top: 8px; width: 6px; height: 6px; border-radius: 2px; background: var(--accent); opacity: 0.75; }
+
+/* 通用小件 */
+code { font-family: var(--mono); font-size: 11.5px; background: #F1F4F9; padding: 1px 5px; border-radius: 5px; color: #36415A; }
+
+/* ============================================================
+   1. 可复用组件（视觉稿与组件示例共用）
+   ============================================================ */
+/* -- 分段控件 -- */
+.seg { display: inline-flex; background: #F1F4FA; border-radius: 11px; padding: 3px; gap: 2px; }
+.seg button { border: 0; background: none; border-radius: 9px; padding: 6px 12px; font-size: 12.5px; color: var(--soft); font-weight: 500; white-space: nowrap; cursor: pointer; font-family: inherit; line-height: 1.4; }
+.seg button.on { background: #fff; color: var(--accent); font-weight: 700; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.12); }
+
+/* -- 搜索组件 -- */
+.sbox { background: #fff; border: 1px solid rgba(15, 23, 42, 0.07); border-radius: 18px; padding: 12px 12px 12px 14px; box-shadow: 0 20px 44px -22px rgba(15, 23, 42, 0.3), 0 2px 6px rgba(15, 23, 42, 0.04); max-width: 720px; }
+.sbox-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+.sbox-note { font-size: 12px; color: var(--soft); white-space: nowrap; }
+.srow { display: flex; gap: 8px; }
+.srow input { flex: 1; min-width: 0; height: 46px; padding: 0 14px; border-radius: 12px; border: 1px solid rgba(15, 23, 42, 0.1); background: #FAFBFE; font-size: 14.5px; color: var(--ink); outline: none; font-family: inherit; }
+.srow input::placeholder { color: #9AA4B8; }
+.srow input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(77, 107, 254, 0.15); background: #fff; }
+.go { height: 46px; padding: 0 20px; border: 0; border-radius: 12px; background: linear-gradient(180deg, #5A77FF, #4361F5); color: #fff; font-weight: 650; font-size: 14px; white-space: nowrap; cursor: pointer; font-family: inherit; display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 10px 20px -10px rgba(67, 97, 245, 0.75); }
+.chips { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 10px; }
+.chips-l { font-size: 12px; color: var(--soft); margin-right: 2px; }
+.chips a { font-size: 12.5px; color: #44506B; background: #F4F6FB; border-radius: 999px; padding: 4px 10px; cursor: pointer; }
+.chips a:hover { color: var(--accent); background: var(--accent-soft); }
+
+/* -- 文章元信息 -- */
+.meta { display: flex; align-items: center; gap: 7px; font-size: 12px; color: var(--soft); margin-bottom: 8px; flex-wrap: wrap; }
+.meta .dot { opacity: 0.5; }
+.tag { color: var(--accent); font-weight: 650; background: var(--accent-soft); padding: 2px 8px; border-radius: 6px; font-size: 11.5px; line-height: 1.5; }
+.tag[data-t="plugin"] { color: #4353E8; background: #EBEEFE; }
+.tag[data-t="dev"] { color: #0B7C6F; background: #E2F5F1; }
+.tag[data-t="method"] { color: #B45309; background: #FDF0DD; }
+.tag[data-t="news"] { color: #3F4D66; background: #EEF1F6; }
+
+/* -- 程序化封面：分类渐变 + 纹样 + 编号 -- */
+.cover { position: relative; overflow: hidden; border-radius: 12px; background-color: #4F63F6; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14); }
+.cover[data-topic="plugin"] {
+  background-image:
+    radial-gradient(circle at 84% 12%, rgba(255, 255, 255, 0.3), transparent 42%),
+    radial-gradient(circle at 2px 2px, rgba(255, 255, 255, 0.34) 1.6px, transparent 0),
+    linear-gradient(135deg, #4F63F6, #7B5CFA);
+  background-size: auto, 20px 20px, 100% 100%;
+}
+.cover[data-topic="dev"] {
+  background-image:
+    radial-gradient(circle at 84% 12%, rgba(255, 255, 255, 0.28), transparent 44%),
+    repeating-linear-gradient(118deg, rgba(255, 255, 255, 0.14) 0 2px, transparent 2px 24px),
+    linear-gradient(135deg, #0C8274, #1FB6A6);
+  background-size: auto, auto, 100% 100%;
+}
+.cover[data-topic="method"] {
+  background-image:
+    radial-gradient(circle at 84% 12%, rgba(255, 255, 255, 0.26), transparent 44%),
+    repeating-radial-gradient(circle at 88% 86%, rgba(255, 255, 255, 0.18) 0 2px, transparent 2px 24px),
+    linear-gradient(135deg, #C2410C, #F59E0B);
+  background-size: auto, auto, 100% 100%;
+}
+.cover[data-topic="news"] {
+  background-image:
+    radial-gradient(circle at 84% 12%, rgba(255, 255, 255, 0.2), transparent 42%),
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.13) 0 1px, transparent 1px 15px),
+    linear-gradient(135deg, #1F2937, #4B5A72);
+  background-size: auto, auto, 100% 100%;
+}
+.cover .num { position: absolute; right: 10px; bottom: -8px; font-family: var(--serif); font-weight: 700; font-size: 60px; line-height: 1; letter-spacing: -0.05em; color: rgba(255, 255, 255, 0.28); }
+
+/* ============================================================
+   2. 站点视觉稿（桌面为基准；.m 覆盖移动端）
+   ============================================================ */
+.site { background: linear-gradient(180deg, #E9EEF8 0%, #F4F7FC 24%, #FAFBFE 56%, #FFFFFF 100%); color: var(--ink); font-family: var(--sans); font-size: 14px; line-height: 1.55; position: relative; overflow: hidden; }
+.site a { color: inherit; text-decoration: none; cursor: pointer; }
+.site .wrap { width: min(1080px, calc(100% - 56px)); margin: 0 auto; }
+
+/* 顶栏 */
+.site .hd { position: sticky; top: 0; z-index: 5; background: rgba(255, 255, 255, 0.84); backdrop-filter: blur(12px); border-bottom: 1px solid rgba(15, 23, 42, 0.07); }
+.site .hd-in { display: flex; align-items: center; gap: 22px; height: 60px; }
+.site .brand { display: inline-flex; align-items: baseline; gap: 3px; font-family: var(--serif); font-size: 24px; letter-spacing: -0.02em; line-height: 1; }
+.site .b404 { color: var(--accent); font-weight: 700; }
+.site .bhome { font-weight: 550; }
+.site .nav { display: flex; gap: 20px; font-size: 13.5px; color: var(--soft); }
+.site .nav a.on { color: var(--ink); font-weight: 650; }
+.site .nav a:hover { color: var(--accent); }
+.site .hd-acts { margin-left: auto; display: flex; align-items: center; gap: 14px; font-size: 13px; color: var(--soft); }
+.site .bulb { width: 32px; height: 32px; border-radius: 50%; border: 1px solid rgba(15, 23, 42, 0.12); background: #fff; color: var(--accent); display: grid; place-items: center; cursor: pointer; }
+.site .txt.acc { color: var(--accent); font-weight: 650; }
+.site .burger { display: none; }
+
+/* 首屏 */
+.site .hero { position: relative; padding: 44px 0 28px; background: radial-gradient(720px 340px at 12% -20%, rgba(77, 107, 254, 0.16), transparent 65%), radial-gradient(560px 300px at 88% 0%, rgba(123, 92, 250, 0.1), transparent 60%); }
+.site .hero::before { content: ""; position: absolute; inset: 0; background-image: radial-gradient(rgba(15, 23, 42, 0.1) 1px, transparent 1px); background-size: 22px 22px; -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.6), transparent 72%); mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.6), transparent 72%); pointer-events: none; }
+.site .hero .wrap { position: relative; z-index: 1; }
+.site .eyebrow { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; letter-spacing: 0.04em; color: #3E4C69; background: rgba(255, 255, 255, 0.72); border: 1px solid rgba(77, 107, 254, 0.18); padding: 5px 12px; border-radius: 999px; }
+.site .eyebrow i { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 3px rgba(77, 107, 254, 0.18); }
+.site h1 { margin: 16px 0 10px; font-size: 46px; line-height: 1.14; letter-spacing: -0.025em; font-weight: 750; }
+.site h1 em { font-family: var(--serif); font-style: italic; font-weight: 600; color: var(--accent); letter-spacing: -0.01em; margin: 0 3px; font-size: 1.05em; }
+.site .lead { margin: 0 0 22px; max-width: 520px; font-size: 15px; color: var(--soft); line-height: 1.7; }
+
+.site .quick { margin-top: 26px; }
+.site .quick-hd { display: flex; align-items: baseline; gap: 10px; margin-bottom: 10px; }
+.site .quick-hd b { font-size: 13px; font-weight: 700; }
+.site .quick-hd a { font-size: 12.5px; color: var(--accent); }
+.site .qrow { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; }
+.site .qtool { display: flex; align-items: center; gap: 9px; background: rgba(255, 255, 255, 0.8); border: 1px solid rgba(15, 23, 42, 0.07); border-radius: 13px; padding: 9px 10px; transition: 0.15s ease; min-width: 0; }
+.site .qtool:hover { border-color: rgba(77, 107, 254, 0.45); background: #fff; box-shadow: 0 10px 22px -14px rgba(15, 23, 42, 0.3); }
+.site .qico { width: 32px; height: 32px; flex: 0 0 32px; border-radius: 9px; display: grid; place-items: center; font-weight: 700; font-size: 12.5px; }
+.site .qico.c1 { background: #E8F1FF; color: #2563EB; }
+.site .qico.c2 { background: #E6F4F8; color: #0E7C99; }
+.site .qico.c3 { background: #FDF0E3; color: #C2610C; }
+.site .qico.c4 { background: #EDECFE; color: #5B4BE0; }
+.site .qico.c5 { background: #E7F6F1; color: #0B7C6F; }
+.site .qico.c6 { background: #F1F2F6; color: #475069; }
+.site .qt { display: grid; min-width: 0; }
+.site .qt b { font-size: 12.5px; font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.site .qt i { font-style: normal; font-size: 11px; color: var(--soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* 主体两栏 */
+.site .body { display: grid; grid-template-columns: minmax(0, 1fr) 272px; gap: 30px; align-items: start; padding-top: 34px; padding-bottom: 58px; }
+.site .feed { min-width: 0; }
+.site .feed-hd { display: flex; align-items: flex-end; justify-content: space-between; gap: 14px; margin-bottom: 16px; }
+.site .over { display: block; font-family: var(--serif); font-size: 11px; letter-spacing: 0.18em; color: var(--accent); margin-bottom: 3px; }
+.site .feed-title h2 { margin: 0; font-size: 21px; font-weight: 700; letter-spacing: -0.01em; }
+.site .tabs { display: inline-flex; gap: 2px; background: #EFF2F8; padding: 3px; border-radius: 12px; }
+.site .tabs button { border: 0; background: none; font-family: inherit; font-size: 12.5px; color: var(--soft); padding: 6px 12px; border-radius: 9px; white-space: nowrap; cursor: pointer; }
+.site .tabs button.on { background: #fff; color: var(--ink); font-weight: 650; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.12); }
+
+.site .feat { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 20px; padding: 14px; background: #fff; border: 1px solid rgba(15, 23, 42, 0.07); border-radius: 20px; box-shadow: 0 18px 44px -28px rgba(15, 23, 42, 0.35); transition: 0.18s ease; cursor: pointer; }
+.site .feat:hover { border-color: rgba(77, 107, 254, 0.35); }
+.site .cover.big { aspect-ratio: 16 / 11; border-radius: 14px; }
+.site .feat-b { display: flex; flex-direction: column; min-width: 0; padding: 4px 6px 4px 0; }
+.site .feat h3 { margin: 0 0 8px; font-size: 22px; line-height: 1.32; font-weight: 700; letter-spacing: -0.015em; }
+.site .feat p { margin: 0; font-size: 13.5px; color: var(--soft); line-height: 1.65; max-width: 46ch; }
+.site .feat-ft { margin-top: auto; padding-top: 14px; display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 12px; color: var(--soft); }
+.site .read { color: var(--accent); font-weight: 650; font-size: 13px; display: inline-flex; align-items: center; gap: 4px; }
+.site .read span { transition: transform 0.15s ease; }
+.site .feat:hover .read span { transform: translateX(3px); }
+
+.site .list { list-style: none; margin: 14px 0 0; padding: 4px 16px; background: #fff; border: 1px solid rgba(15, 23, 42, 0.07); border-radius: 20px; }
+.site .row { display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 14px; align-items: center; padding: 13px 0; border-bottom: 1px solid rgba(15, 23, 42, 0.07); cursor: pointer; }
+.site .row:last-child { border-bottom: 0; }
+.site .cover.th { width: 104px; aspect-ratio: 16 / 11; border-radius: 10px; }
+.site .cover.th .num { font-size: 26px; right: 6px; bottom: -3px; }
+.site .row-b { min-width: 0; }
+.site .row-b .meta { margin-bottom: 5px; }
+.site .row-b h4 { margin: 0 0 4px; font-size: 15px; font-weight: 650; line-height: 1.4; letter-spacing: -0.005em; }
+.site .row-b p { margin: 0; font-size: 12.5px; color: var(--soft); line-height: 1.55; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.site .row:hover h4 { color: var(--accent); }
+
+/* 右栏 */
+.site .rail { display: grid; gap: 16px; align-content: start; position: sticky; top: 78px; }
+.site .rail .card { background: rgba(255, 255, 255, 0.84); border: 1px solid rgba(15, 23, 42, 0.07); border-radius: 18px; padding: 16px 16px 14px; }
+.site .rail h3 { margin: 0 0 12px; font-size: 13.5px; font-weight: 700; display: flex; align-items: center; gap: 7px; }
+.site .rail h3::before { content: ""; width: 3px; height: 13px; border-radius: 2px; background: var(--accent); }
+.site .rank-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 11px; }
+.site .rank-list li { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 8px; font-size: 13px; line-height: 1.45; }
+.site .rk { font-family: var(--serif); font-weight: 700; font-size: 14px; color: #A3ADC2; font-variant-numeric: tabular-nums; }
+.site .rk.top { color: var(--hot); }
+.site .rank-list a:hover { color: var(--accent); }
+.site .cat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+.site .cat-grid a { font-size: 12.5px; color: #46536B; background: #F3F5FA; border-radius: 9px; padding: 7px 10px; transition: 0.15s ease; }
+.site .cat-grid a:hover { background: var(--accent-soft); color: var(--accent); }
+.site .allcat { display: inline-block; margin-top: 10px; font-size: 12.5px; color: var(--accent); font-weight: 600; }
+
+/* 页脚与悬浮按钮 */
+.site .ft { border-top: 1px solid rgba(15, 23, 42, 0.08); background: #fff; padding: 26px 0 30px; }
+.site .ft-in { display: grid; gap: 10px; font-size: 12px; color: var(--soft); }
+.site .ft-brand { font-family: var(--serif); font-size: 18px; color: var(--ink); }
+.site .ft-links { display: flex; gap: 18px; }
+.site .ft-note { margin: 0; opacity: 0.85; }
+.site .cs { position: absolute; right: 18px; bottom: 18px; width: 46px; height: 46px; border: 0; border-radius: 50%; background: var(--ink); color: #fff; display: grid; place-items: center; box-shadow: 0 14px 28px -12px rgba(15, 23, 42, 0.55); cursor: pointer; z-index: 6; }
+
+/* ============================================================
+   3. 移动端覆盖（.m）
+   ============================================================ */
+.m .site .wrap { width: calc(100% - 32px); }
+.m .site .hd-in { height: 54px; gap: 10px; }
+.m .site .brand { font-size: 21px; }
+.m .site .nav { display: none; }
+.m .site .hd-acts { gap: 10px; }
+.m .site .hd-acts .txt { display: none; }
+.m .site .bulb { width: 30px; height: 30px; }
+.m .site .burger { display: flex; flex-direction: column; justify-content: space-between; width: 32px; height: 30px; padding: 8px 7px; border: 1px solid rgba(15, 23, 42, 0.12); border-radius: 9px; background: #fff; }
+.m .site .burger i { display: block; height: 2px; border-radius: 1px; background: var(--ink); }
+
+.m .site .hero { padding: 22px 0 18px; }
+.m .site .eyebrow { font-size: 11px; padding: 4px 10px; }
+.m .site h1 { font-size: 30px; margin: 12px 0 8px; }
+.m .site .lead { font-size: 13px; margin-bottom: 16px; }
+.m .site .sbox { padding: 10px 10px 12px; border-radius: 16px; }
+.m .site .sbox-top { flex-direction: column; align-items: stretch; gap: 0; margin-bottom: 10px; }
+.m .site .sbox-note { display: none; }
+.m .site .seg { display: flex; }
+.m .site .seg button { flex: 1; text-align: center; padding: 7px 6px; }
+.m .site .srow { flex-direction: column; }
+.m .site .srow input { height: 44px; font-size: 14px; }
+.m .site .go { height: 44px; justify-content: center; }
+.m .site .chips { flex-wrap: nowrap; overflow-x: auto; margin: 10px -10px 0; padding: 0 10px 2px; scrollbar-width: none; }
+.m .site .chips::-webkit-scrollbar { display: none; }
+.m .site .chips a { white-space: nowrap; flex: 0 0 auto; }
+.m .site .chips-l { flex: 0 0 auto; white-space: nowrap; }
+.m .site .quick { margin-top: 18px; }
+.m .site .qrow { display: flex; overflow-x: auto; gap: 8px; margin: 0 -16px; padding: 2px 16px 6px; scrollbar-width: none; }
+.m .site .qrow::-webkit-scrollbar { display: none; }
+.m .site .qtool { flex: 0 0 auto; width: 134px; }
+
+.m .site .body { grid-template-columns: minmax(0, 1fr); gap: 22px; padding-top: 22px; padding-bottom: 36px; }
+.m .site .feed-hd { flex-direction: column; align-items: stretch; gap: 10px; }
+.m .site .tabs { overflow-x: auto; scrollbar-width: none; }
+.m .site .tabs::-webkit-scrollbar { display: none; }
+.m .site .tabs button { flex: 0 0 auto; }
+.m .site .feat { grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 12px; border-radius: 18px; }
+.m .site .cover.big { aspect-ratio: 16 / 9; }
+.m .site .cover.big .num { font-size: 54px; }
+.m .site .feat-b { padding: 0 2px 2px; }
+.m .site .feat h3 { font-size: 18px; }
+.m .site .feat p { font-size: 13px; }
+.m .site .list { padding: 2px 12px; border-radius: 18px; }
+.m .site .row { grid-template-columns: 86px minmax(0, 1fr); gap: 11px; padding: 11px 0; }
+.m .site .cover.th { width: 86px; aspect-ratio: auto; height: 64px; }
+.m .site .row-b h4 { font-size: 14px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.m .site .row-b p { -webkit-line-clamp: 1; display: -webkit-box; -webkit-box-orient: vertical; white-space: normal; }
+.m .site .rail { position: static; }
+.m .site .ft-links { flex-wrap: wrap; gap: 12px; }
+.m .site .cs { width: 42px; height: 42px; right: 14px; bottom: 14px; }
+
+/* ============================================================
+   4. 组件示例 / 规范 / 清单
+   ============================================================ */
+.demo-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+.demo { background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 18px; min-width: 0; }
+.demo-hd { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; font-size: 13px; }
+.demo-hd .pill { font-size: 11px; padding: 2px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-weight: 700; }
+.demo-hd .pill.gray { background: #F1F3F8; color: #5B667A; }
+.demo-note { margin: 12px 0 0; font-size: 12.5px; color: var(--soft); line-height: 1.7; }
+.demo .sbox { max-width: none; box-shadow: 0 14px 34px -24px rgba(15, 23, 42, 0.4); }
+
+/* 检索结果（降级态） */
+.sr { display: grid; gap: 10px; }
+.sr-q { display: flex; align-items: center; gap: 8px; background: #FAFBFE; border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; font-size: 13.5px; font-weight: 600; }
+.sr-q .ico { color: var(--accent); font-size: 13px; }
+.sr-notice { display: flex; align-items: center; gap: 8px; font-size: 12px; line-height: 1.5; color: #8A5A0B; background: #FFF6E6; border: 1px solid #F6E2BC; border-radius: 10px; padding: 8px 10px; }
+.sr-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.sr-item { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; gap: 10px; align-items: start; padding: 11px 12px; border: 1px solid var(--line); border-radius: 12px; background: #fff; }
+.sr-item .rk { font-size: 14px; padding-top: 1px; }
+.sr-item b { font-size: 13.5px; }
+.sr-item .cat { font-size: 11px; color: var(--soft); margin-left: 6px; }
+.sr-item p { margin: 3px 0 5px; font-size: 12.5px; color: #47546C; line-height: 1.55; }
+.sr-item em { font-style: normal; font-size: 11.5px; color: var(--accent); background: var(--accent-soft); padding: 1px 6px; border-radius: 5px; }
+.sr-item .go2 { font-size: 12px; color: var(--accent); white-space: nowrap; padding-top: 2px; }
+
+/* 封面体系 */
+.cover-strip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+.cover-demo .cover { aspect-ratio: 16 / 10; border-radius: 14px; }
+.cover-demo .cover .num { font-size: 52px; }
+.cover-demo .cap { display: flex; justify-content: space-between; gap: 8px; margin-top: 9px; font-size: 12px; color: var(--soft); }
+.cover-demo .cap b { color: var(--ink); font-weight: 650; }
+
+/* 规范 */
+.spec-grid { display: grid; grid-template-columns: 1.15fr 1fr 1fr; gap: 16px; }
+.spec { border: 1px solid var(--line); border-radius: 16px; padding: 16px; background: #fff; }
+.spec h4 { margin: 0 0 12px; font-size: 13px; font-weight: 700; }
+.swatches { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.sw { font-size: 11px; color: #5B667A; line-height: 1.4; }
+.sw i { display: block; height: 30px; border-radius: 8px; border: 1px solid rgba(15, 23, 42, 0.06); margin-bottom: 5px; }
+.sw code { background: none; padding: 0; font-size: 10.5px; color: #7C879B; }
+.type-row { display: grid; gap: 9px; }
+.type-row .t1 { font-size: 25px; font-weight: 750; letter-spacing: -0.02em; line-height: 1.2; }
+.type-row .t2 { font-size: 17px; font-weight: 700; }
+.type-row .t3 { font-size: 13px; color: #47546C; }
+.type-row .t4 { font-family: var(--serif); font-size: 22px; line-height: 1.1; }
+.type-row .cap { font-size: 11px; color: #8A95A9; margin-top: 2px; }
+.spec ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; font-size: 12.5px; color: #47546C; line-height: 1.6; }
+.spec ul b { color: var(--ink); font-weight: 650; }
+
+/* 清单 */
+.plan { width: 100%; border-collapse: collapse; font-size: 13px; }
+.plan th { text-align: left; font-size: 11.5px; letter-spacing: 0.06em; color: #6B7890; font-weight: 600; padding: 8px 10px; border-bottom: 1px solid rgba(15, 23, 42, 0.1); white-space: nowrap; }
+.plan td { padding: 11px 10px; border-bottom: 1px solid rgba(15, 23, 42, 0.06); vertical-align: top; line-height: 1.65; }
+.plan tr:last-child td { border-bottom: 0; }
+.plan .p { display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 6px; white-space: nowrap; }
+.p0 { background: #FDECEC; color: #B42318; }
+.p1 { background: #FFF3E3; color: #B45309; }
+.p2 { background: #EEF2F8; color: #47546C; }
+.done { display: inline-block; font-size: 11px; color: #0B7C6F; background: #E4F5EF; padding: 2px 7px; border-radius: 6px; font-weight: 650; margin-left: 6px; white-space: nowrap; }
+.plan col.c1 { width: 64px; }
+.plan col.c2 { width: 120px; }
+.plan col.c3 { width: 40%; }
+
+@media (max-width: 1100px) {
+  .spec-grid { grid-template-columns: 1fr; }
+  .cover-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 860px) {
+  .doc { padding: 28px 16px 56px; }
+  .doc-hd h1 { font-size: 26px; }
+  .panel { padding: 16px 14px 18px; border-radius: 18px; }
+  .why, .demo-grid, .notes { grid-template-columns: 1fr; }
+  .panel-hd .hint { margin-left: 0; width: 100%; }
+  .plan { display: block; overflow-x: auto; }
+}
+</style>
+</head>
+<body>
+<div class="doc">
+
+  <header class="doc-hd">
+    <div class="doc-kicker">404HOME · REDESIGN PROPOSAL · 2026.12</div>
+    <h1>首页改版：把「找工具」放回第一屏</h1>
+    <p class="doc-sub">
+      现在的问题不是不好看，而是像一个普通的文章列表站：强项（一句话找工具）被藏在导航里，27 篇封面长得一模一样，首篇和普通卡片没有差别。
+      这个方案把它改成「需求驱动的工作台」——首屏回答「我要找工具」，下面再回答「我想看文章」。
+    </p>
+    <div class="doc-tags">
+      <span>桌面首页视觉稿</span><span>移动端视觉稿</span><span>组件与状态</span><span>封面体系</span><span>改动清单</span>
+    </div>
+  </header>
+
+  <div class="why">
+    <div class="why-item">
+      <p class="old"><b>现状</b>首屏只有一条关键词搜索，<code>/smart-search</code> 只在导航里，最值钱的能力没有露脸。</p>
+      <p class="new"><b>改法</b>搜索框默认停在「一句话找工具」，切一下才是关键词；常用工具 6 款直接放到首屏。</p>
+    </div>
+    <div class="why-item">
+      <p class="old"><b>现状</b>封面是 5 张 hot-0x 占位渐变图，颜色和分类无关，27 篇看上去是同一篇。</p>
+      <p class="new"><b>改法</b>按分类程序化生成封面（渐变 + 纹样 + 编号），不依赖图片；首篇大卡、其余紧凑行。</p>
+    </div>
+    <div class="why-item">
+      <p class="old"><b>现状</b>顶部分类导航、文章 tabs、示例词三排胶囊挤在一起；右栏两列纯文字清单没有重点。</p>
+      <p class="new"><b>改法</b>页面只留一套 segmented 筛选；右栏改成「精选热榜 + 按场景找工具」，各司其职。</p>
+    </div>
+    <div class="why-item">
+      <p class="old"><b>现状</b>中文标题用衬线，Windows 没有思源宋体会回退到 SimSun，粗细和气质都不稳定。</p>
+      <p class="new"><b>改法</b>中文标题改无衬线粗体；衬线只留给 404Home 品牌字、热榜数字和封面编号。</p>
+    </div>
+  </div>
+
+  <!-- ================= 01 桌面 ================= -->
+  <section class="panel">
+    <div class="panel-hd">
+      <span class="no">01</span>
+      <h2>桌面端首页 · 新视觉稿</h2>
+      <span class="hint">1180 基准宽 · 真实内容取自当前数据库</span>
+    </div>
+
+    <div class="frame">
+      <div class="frame-bar"><i></i><i></i><i></i><span class="url">forty40.online</span></div>
+      <div class="view" id="view-d">
+        <div class="site">
+          <header class="hd">
+            <div class="wrap hd-in">
+              <a class="brand"><span class="b404">404</span><span class="bhome">Home</span></a>
+              <nav class="nav">
+                <a class="on">首页</a><a>DeepSeek 试用</a><a>智能检索</a><a>AI 资讯</a><a>教程资源</a><a>关于</a>
+              </nav>
+              <div class="hd-acts">
+                <button class="bulb" aria-label="切换主题">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+                </button>
+                <a class="txt">登录</a>
+                <a class="txt acc">注册</a>
+                <button class="burger" aria-label="菜单"><i></i><i></i><i></i></button>
+              </div>
+            </div>
+          </header>
+
+          <section class="hero">
+            <div class="wrap">
+              <span class="eyebrow"><i></i>AI 工具导航 · 实战教程 · 一句话找工具</span>
+              <h1>找对 <em>AI</em> 工具，<br>少走弯路。</h1>
+              <p class="lead">不用先想好关键词。用一句话说说你要做的事，智能检索给出候选工具，并告诉你为什么推荐它。</p>
+
+              <div class="sbox">
+                <div class="sbox-top">
+                  <div class="seg">
+                    <button class="on">✦ 一句话找工具</button>
+                    <button>关键词搜</button>
+                  </div>
+                  <span class="sbox-note">已收录 49 款工具 · 每条结果附推荐理由</span>
+                </div>
+                <div class="srow">
+                  <input type="text" value="帮我做一份年终汇报 PPT" aria-label="描述你的需求">
+                  <button class="go" type="button">智能匹配 <span>→</span></button>
+                </div>
+                <div class="chips">
+                  <span class="chips-l">试试</span>
+                  <a>帮我写周报</a><a>给短视频配音</a><a>免费去图片水印</a><a>生成一个 Logo</a>
+                </div>
+              </div>
+
+              <div class="quick">
+                <div class="quick-hd"><b>常用工具</b><a>全部 49 款 →</a></div>
+                <div class="qrow">
+                  <a class="qtool"><span class="qico c1">C</span><span class="qt"><b>ChatGPT</b><i>聊天助手</i></span></a>
+                  <a class="qtool"><span class="qico c2">D</span><span class="qt"><b>DeepSeek</b><i>聊天助手</i></span></a>
+                  <a class="qtool"><span class="qico c3">即</span><span class="qt"><b>即梦</b><i>图像生成</i></span></a>
+                  <a class="qtool"><span class="qico c4">Ai</span><span class="qt"><b>AiPPT</b><i>演示文稿</i></span></a>
+                  <a class="qtool"><span class="qico c5">Cu</span><span class="qt"><b>Cursor</b><i>AI 编程</i></span></a>
+                  <a class="qtool"><span class="qico c6">秘</span><span class="qt"><b>秘塔搜索</b><i>AI 搜索</i></span></a>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <main class="wrap body">
+            <section class="feed">
+              <div class="feed-hd">
+                <div class="feed-title"><span class="over">CONTENT</span><h2>热门文章</h2></div>
+                <div class="tabs">
+                  <button class="on">全部</button><button>AI 插件</button><button>AI 开发</button><button>AI 方法论</button><button>AI 新闻</button>
+                </div>
+              </div>
+
+              <article class="feat">
+                <div class="cover big" data-topic="plugin"><span class="num">06</span></div>
+                <div class="feat-b">
+                  <div class="meta"><span class="tag" data-t="plugin">AI 插件</span><span class="dot">·</span><span>教程</span><span class="dot">·</span><span>10-31</span></div>
+                  <h3>浏览器侧 AI 插件：摘要、划词与隐私边界</h3>
+                  <p>划词翻译、摘要类扩展确实顺手，但要把「读剪贴板 / 读整页」的权限当成风险面来评估。</p>
+                  <div class="feat-ft">
+                    <span class="src">出处：Chrome 扩展权限说明</span>
+                    <span class="read">阅读全文 <span>→</span></span>
+                  </div>
+                </div>
+              </article>
+
+              <ul class="list">
+                <li class="row">
+                  <div class="cover th" data-topic="dev"><span class="num">10</span></div>
+                  <div class="row-b">
+                    <div class="meta"><span class="tag" data-t="dev">AI 开发</span><span class="dot">·</span><span>教程</span></div>
+                    <h4>用 Cursor 做个人项目：规则文件比「神提示词」更重要</h4>
+                    <p>把技术栈、目录约定、禁止事项写进项目规则，比每次口头叮嘱稳定。</p>
+                  </div>
+                </li>
+                <li class="row">
+                  <div class="cover th" data-topic="method"><span class="num">16</span></div>
+                  <div class="row-b">
+                    <div class="meta"><span class="tag" data-t="method">AI 方法论</span><span class="dot">·</span><span>教程</span></div>
+                    <h4>提示词别玄学：给模型「输入 / 输出契约」</h4>
+                    <p>用 JSON schema 或字段表约束输出，评审和解析都更稳。</p>
+                  </div>
+                </li>
+                <li class="row">
+                  <div class="cover th" data-topic="news"><span class="num">22</span></div>
+                  <div class="row-b">
+                    <div class="meta"><span class="tag" data-t="news">AI 新闻</span><span class="dot">·</span><span>资讯</span></div>
+                    <h4>AI 搜索产品：引用链接正在变成标配</h4>
+                    <p>无出处的「自信回答」正在失去信任；产品应默认展示来源。</p>
+                  </div>
+                </li>
+                <li class="row">
+                  <div class="cover th" data-topic="dev"><span class="num">11</span></div>
+                  <div class="row-b">
+                    <div class="meta"><span class="tag" data-t="dev">AI 开发</span><span class="dot">·</span><span>资讯</span></div>
+                    <h4>DeepSeek API：个人试用计费该怎么控成本</h4>
+                    <p>服务端代理 + 余额分记账，比前端直打 Key 更安全，也更好做配额。</p>
+                  </div>
+                </li>
+                <li class="row">
+                  <div class="cover th" data-topic="plugin"><span class="num">07</span></div>
+                  <div class="row-b">
+                    <div class="meta"><span class="tag" data-t="plugin">AI 插件</span><span class="dot">·</span><span>资讯</span></div>
+                    <h4>Figma AI 与设计插件：从改文案到批量变体</h4>
+                    <p>设计侧 AI 更适合「批量出变体 + 文案润色」，而不是一次出终稿。</p>
+                  </div>
+                </li>
+              </ul>
+            </section>
+
+            <aside class="rail">
+              <section class="card">
+                <h3>精选热榜</h3>
+                <ol class="rank-list">
+                  <li><span class="rk top">1</span><a>提示词别玄学：给模型「输入 / 输出契约」</a></li>
+                  <li><span class="rk top">2</span><a>浏览器侧 AI 插件：摘要、划词与隐私边界</a></li>
+                  <li><span class="rk top">3</span><a>用 Cursor 做个人项目：规则文件比神提示词更重要</a></li>
+                  <li><span class="rk">4</span><a>最小 Agent 环：工具调用 + 人工确认点</a></li>
+                  <li><span class="rk">5</span><a>RAG 务实法：先检索质量，再谈换嵌入模型</a></li>
+                </ol>
+              </section>
+              <section class="card">
+                <h3>按场景找工具</h3>
+                <div class="cat-grid">
+                  <a>写作</a><a>图像</a><a>视频</a><a>办公</a><a>聊天</a><a>编程</a><a>搜索</a><a>智能体</a><a>设计</a><a>音频</a>
+                </div>
+                <a class="allcat">全部 17 个分类 →</a>
+              </section>
+            </aside>
+          </main>
+
+          <footer class="ft">
+            <div class="wrap ft-in">
+              <b class="ft-brand">404Home</b>
+              <div class="ft-links"><a>关于</a><a>AI 资讯</a><a>教程资源</a><a>DeepSeek 试用</a></div>
+              <p class="ft-note">本站仅作工具导航与信息整理，不代表对第三方产品的背书。使用请遵守各工具官方条款。</p>
+            </div>
+          </footer>
+
+          <button class="cs" aria-label="打开客服">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8.5 8.5 0 0 1-12.3 7.6L3 21l1.4-5.4A8.5 8.5 0 1 1 21 12z"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <ul class="notes">
+      <li>首屏搜索默认停在「一句话找工具」：占位文案是需求句，提交直达 <code>/smart-search</code>；切到「关键词搜」才走 <code>/search</code>。</li>
+      <li>常用工具 6 款直接放在首屏，点名称进详情、外链有独立入口；右上角「全部 49 款」进工具列表，不再需要翻过 27 篇文章。</li>
+      <li>文章区分两级：1 篇大卡（300px 大封面 + 22px 标题 + 出处）+ 5 条紧凑行，扫读顺序清楚。</li>
+      <li>顶部不再挂分类导航，分类入口收进右栏「按场景找工具」；整页只剩一套 segmented 筛选语言。</li>
+    </ul>
+  </section>
+
+  <!-- ================= 02 移动端 ================= -->
+  <section class="panel">
+    <div class="panel-hd">
+      <span class="no">02</span>
+      <h2>移动端首页 · 视觉稿</h2>
+      <span class="hint">390 宽 · 同一套 DOM，仅靠媒体查询重排</span>
+    </div>
+
+    <div class="frame mf">
+      <div class="frame-bar"><i></i><i></i><i></i><span class="url">forty40.online</span></div>
+      <div class="view m" id="view-m"></div>
+      <div class="mf-fade">下方为右栏卡片与页脚 · 结构同桌面版</div>
+    </div>
+
+    <ul class="notes">
+      <li>首屏压到 1.2 屏内：标题 30px、搜索组件竖排、按钮通栏，打开就能直接输入需求。</li>
+      <li>常用工具与筛选 tabs 都改成横向滑动，不再换行挤压；右栏内容自然落到文章之后。</li>
+      <li>文章行缩略图 86×64，摘要保留一行，标题两行截断，列表扫读更快。</li>
+      <li>客服按钮改成 42px 圆形图标，不再用「客服」文字胶囊遮挡正文。</li>
+    </ul>
+  </section>
+
+  <!-- ================= 03 组件与状态 ================= -->
+  <section class="panel">
+    <div class="panel-hd">
+      <span class="no">03</span>
+      <h2>关键组件与状态</h2>
+      <span class="hint">搜索双模式 / 检索降级态 / 封面体系</span>
+    </div>
+
+    <div class="demo-grid">
+      <div class="demo">
+        <div class="demo-hd"><span class="pill">默认</span><b>搜索组件 · 一句话找工具</b></div>
+        <div class="sbox">
+          <div class="sbox-top">
+            <div class="seg"><button class="on">✦ 一句话找工具</button><button>关键词搜</button></div>
+          </div>
+          <div class="srow">
+            <input type="text" placeholder="描述你要做的事，例如：帮我做一份年终汇报 PPT">
+            <button class="go" type="button">智能匹配 <span>→</span></button>
+          </div>
+          <div class="chips">
+            <span class="chips-l">试试</span>
+            <a>帮我写周报</a><a>给短视频配音</a><a>免费去图片水印</a>
+          </div>
+        </div>
+        <p class="demo-note">示例词是「需求句」而不是工具名；提交带 <code>q</code> 跳 <code>/smart-search</code>。无向量 Key 时服务端已自动降级为关键词，不报 503。</p>
+      </div>
+
+      <div class="demo">
+        <div class="demo-hd"><span class="pill gray">切换</span><b>搜索组件 · 关键词搜</b></div>
+        <div class="sbox">
+          <div class="sbox-top">
+            <div class="seg"><button>✦ 一句话找工具</button><button class="on">关键词搜</button></div>
+          </div>
+          <div class="srow">
+            <input type="text" placeholder="输入工具名，例如：PPT、配音、编程">
+            <button class="go" type="button">搜工具</button>
+          </div>
+          <div class="chips">
+            <span class="chips-l">试试</span>
+            <a>PPT</a><a>配音</a><a>编程</a><a>去水印</a>
+          </div>
+        </div>
+        <p class="demo-note">两种模式只换 placeholder、按钮文案和示例词；0 结果时仍自动调用一次智能检索兜底，并在结果上方给出提示条。</p>
+      </div>
+
+      <div class="demo">
+        <div class="demo-hd"><span class="pill gray">结果页</span><b>智能检索 · 降级状态</b></div>
+        <div class="sr">
+          <div class="sr-q"><span class="ico">✦</span>帮我做一份年终汇报 PPT</div>
+          <div class="sr-notice">当前未启用语义检索，先按关键词为你匹配，结果仍可参考。</div>
+          <ul class="sr-list">
+            <li class="sr-item">
+              <span class="rk top">1</span>
+              <div>
+                <b>AiPPT</b><span class="cat">AI 办公工具</span>
+                <p>AI 快速生成高质量 PPT</p>
+                <em>关键词命中：PPT</em>
+              </div>
+              <a class="go2">官网 ↗</a>
+            </li>
+            <li class="sr-item">
+              <span class="rk">2</span>
+              <div>
+                <b>讯飞智文</b><span class="cat">AI 办公工具</span>
+                <p>一键生成 PPT 和 Word</p>
+                <em>关键词命中：PPT</em>
+              </div>
+              <a class="go2">官网 ↗</a>
+            </li>
+            <li class="sr-item">
+              <span class="rk">3</span>
+              <div>
+                <b>Gamma</b><span class="cat">AI 办公工具</span>
+                <p>AI 幻灯片演示生成工具</p>
+                <em>关键词命中：演示</em>
+              </div>
+              <a class="go2">官网 ↗</a>
+            </li>
+          </ul>
+        </div>
+        <p class="demo-note">访客只看到一句「未启用语义检索」的提示，不展示 <code>EMBEDDING_NOT_CONFIGURED</code> 这类内部码；每条结果固定「查看详情 / 官网 ↗」两个出口。</p>
+      </div>
+
+      <div class="demo">
+        <div class="demo-hd"><span class="pill gray">视觉资产</span><b>程序化封面 · 4 套分类色</b></div>
+        <div class="cover-strip" style="grid-template-columns: repeat(2, minmax(0, 1fr));">
+          <div class="cover-demo">
+            <div class="cover" data-topic="plugin"><span class="num">07</span></div>
+            <div class="cap"><b>AI 插件</b><span>#4F63F6 → #7B5CFA</span></div>
+          </div>
+          <div class="cover-demo">
+            <div class="cover" data-topic="dev"><span class="num">10</span></div>
+            <div class="cap"><b>AI 开发</b><span>#0C8274 → #1FB6A6</span></div>
+          </div>
+          <div class="cover-demo">
+            <div class="cover" data-topic="method"><span class="num">16</span></div>
+            <div class="cap"><b>AI 方法论</b><span>#C2410C → #F59E0B</span></div>
+          </div>
+          <div class="cover-demo">
+            <div class="cover" data-topic="news"><span class="num">22</span></div>
+            <div class="cap"><b>AI 新闻</b><span>#1F2937 → #4B5A72</span></div>
+          </div>
+        </div>
+        <p class="demo-note">封面 = 分类渐变 + 纹样（点阵 / 斜线 / 同心环 / 横线）+ 文章 id 编号。27 篇各不相同，纯 CSS 实现、深浅主题自动适配，可删掉 <code>public/covers/hot-0x.svg</code> 五张占位图。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 04 规范 ================= -->
+  <section class="panel">
+    <div class="panel-hd">
+      <span class="no">04</span>
+      <h2>视觉规范（在现有变量上增量调整）</h2>
+      <span class="hint">不换品牌色，只补分类色与层级</span>
+    </div>
+
+    <div class="spec-grid">
+      <div class="spec">
+        <h4>色彩</h4>
+        <div class="swatches">
+          <div class="sw"><i style="background:#4D6BFE"></i>主色<br><code>#4D6BFE</code></div>
+          <div class="sw"><i style="background:#0F172A"></i>正文<br><code>#0F172A</code></div>
+          <div class="sw"><i style="background:#5B667A"></i>次要<br><code>#5B667A</code></div>
+          <div class="sw"><i style="background:#F5F7FB"></i>页面底<br><code>#F5F7FB</code></div>
+          <div class="sw"><i style="background:#4F63F6"></i>插件<br><code>#4F63F6</code></div>
+          <div class="sw"><i style="background:#0C8274"></i>开发<br><code>#0C8274</code></div>
+          <div class="sw"><i style="background:#C2410C"></i>方法论<br><code>#C2410C</code></div>
+          <div class="sw"><i style="background:#3F4D66"></i>资讯<br><code>#3F4D66</code></div>
+        </div>
+      </div>
+
+      <div class="spec">
+        <h4>字体</h4>
+        <div class="type-row">
+          <div>
+            <div class="t1">找对 AI 工具</div>
+            <div class="cap">标题：无衬线 700–750，字距 -0.02em</div>
+          </div>
+          <div>
+            <div class="t2">热门文章 · 精选热榜</div>
+            <div class="cap">小节标题：15–21px，650</div>
+          </div>
+          <div>
+            <div class="t3">正文 13–15px / 行高 1.6–1.7，次要信息 #5B667A</div>
+          </div>
+          <div>
+            <div class="t4">404Home · 01 06 22</div>
+            <div class="cap">衬线只留给品牌字、热榜序号、封面编号</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="spec">
+        <h4>形状与层级</h4>
+        <ul>
+          <li><b>圆角</b> 卡片 18–20 / 封面 12–14 / 搜索组件 18 / 胶囊 999</li>
+          <li><b>阴影</b> 只有首屏搜索组件与首篇大卡带明显投影，列表和右栏靠描边</li>
+          <li><b>描边</b> 统一 <code>rgba(15,23,42,.07)</code>，不再和边框色混用</li>
+          <li><b>节奏</b> 区块间距 26–30px，卡片内 14–18px，避免处处留白一样大</li>
+          <li><b>交互</b> 只做边框变色 + 上浮 1–2px，不做位移动画</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 05 清单 ================= -->
+  <section class="panel">
+    <div class="panel-hd">
+      <span class="no">05</span>
+      <h2>改动清单与优先级</h2>
+      <span class="hint">按 P0 → P1 做，两天内可以全部落地</span>
+    </div>
+
+    <table class="plan">
+      <colgroup><col class="c1"><col class="c2"><col class="c3"><col></colgroup>
+      <thead>
+        <tr><th>优先级</th><th>区域</th><th>具体改动</th><th>涉及文件</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><span class="p p0">P0</span></td>
+          <td>首屏搜索</td>
+          <td>SearchBar 升级为双模式组件：segmented 切换「一句话找工具 / 关键词搜」，placeholder、按钮文案、示例词随模式变化；一句话模式提交带 <code>q</code> 去 <code>/smart-search</code>。</td>
+          <td><code>src/components/SearchBar.vue</code>、<code>src/views/Home.vue</code></td>
+        </tr>
+        <tr>
+          <td><span class="p p0">P0</span></td>
+          <td>常用工具前置</td>
+          <td>首屏加「常用工具」6 款快捷条（图标字 + 名称 + 分类），右侧「全部 49 款 →」；替代原先藏在右栏的纯文字清单。</td>
+          <td><code>src/views/Home.vue</code></td>
+        </tr>
+        <tr>
+          <td><span class="p p0">P0</span></td>
+          <td>智能检索降级</td>
+          <td>未配 Embedding 时返回关键词结果 + notice，不再 503；结果页展示提示条，隐藏内部错误码。<span class="done">已完成</span></td>
+          <td><code>server/services/smartSearch.js</code>、<code>SmartSearch.vue</code>、<code>Search.vue</code></td>
+        </tr>
+        <tr>
+          <td><span class="p p1">P1</span></td>
+          <td>封面体系</td>
+          <td>新增 <code>PostCover.vue</code>：按 <code>topic</code> 输出渐变 + 纹样，按 <code>post.id</code> 输出 serif 编号；替换 ArticleCard / PostDetail 的 img，删除 <code>public/covers/hot-0x.svg</code>。</td>
+          <td><code>src/components/PostCover.vue</code>（新增）、<code>ArticleCard.vue</code>、<code>PostDetail.vue</code>、<code>main.css</code></td>
+        </tr>
+        <tr>
+          <td><span class="p p1">P1</span></td>
+          <td>文章层级</td>
+          <td>ArticleCard 增加 <code>variant="featured | compact"</code>：首篇 16:11 大封面 + 22px 标题 + 出处；其余 104px 缩略图 + 单行摘要。</td>
+          <td><code>src/components/ArticleCard.vue</code>、<code>Home.vue</code></td>
+        </tr>
+        <tr>
+          <td><span class="p p1">P1</span></td>
+          <td>顶部减噪</td>
+          <td>首页隐藏 header 内的 CategoryNav（<code>shouldShowCategoryNav</code> 去掉 <code>home</code>），分类入口移到右栏「按场景找工具」卡；文章 tabs 改 segmented 并带数量。</td>
+          <td><code>src/utils/shouldShowCategoryNav.js</code>、<code>Home.vue</code></td>
+        </tr>
+        <tr>
+          <td><span class="p p1">P1</span></td>
+          <td>右栏重排</td>
+          <td>右栏固定为两张卡：精选热榜 Top 5（serif 序号）+ 按场景找工具（10 个分类 + 全部 17 个）；移除旧的「常用工具」文字清单。</td>
+          <td><code>src/views/Home.vue</code></td>
+        </tr>
+        <tr>
+          <td><span class="p p2">P2</span></td>
+          <td>字体策略</td>
+          <td>中文标题改无衬线粗体；<code>--font-display</code> 只用于品牌字与数字；Google Fonts 改自托管或加 <code>font-display: swap</code> 防阻塞。</td>
+          <td><code>src/assets/main.css</code>、<code>public/index.html</code></td>
+        </tr>
+        <tr>
+          <td><span class="p p2">P2</span></td>
+          <td>移动端</td>
+          <td>快捷条、示例词、tabs 横向滑动；首篇大卡改封面在上；客服按钮改 42px 圆形图标。</td>
+          <td><code>Home.vue</code>、<code>ArticleCard.vue</code>、<code>CsWidget.vue</code></td>
+        </tr>
+        <tr>
+          <td><span class="p p2">P2</span></td>
+          <td>深色模式</td>
+          <td>封面全部走 CSS 变量与 rgba 白叠加，暗色下无需额外处理；检查标签底色对比度即可。</td>
+          <td><code>src/assets/main.css</code></td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+</div>
+
+<script>
+  // 移动端视觉稿复用同一份 DOM，保证两端内容一致
+  (function () {
+    var src = document.querySelector('#view-d .site');
+    var dst = document.querySelector('#view-m');
+    if (src && dst) dst.appendChild(src.cloneNode(true));
+  })();
+</script>
+</body>
+</html>

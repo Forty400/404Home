@@ -8,7 +8,7 @@
     <template v-else-if="tool">
       <article class="card-panel detail">
         <div class="head">
-          <div class="icon" aria-hidden="true">{{ initials }}</div>
+          <ToolIcon class="icon" :tool="tool" />
           <div>
             <p class="eyebrow" v-if="tool.category_name">{{ tool.category_name }}</p>
             <h1>
@@ -74,10 +74,11 @@ import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { api } from '@/api'
 import ToolCard from '@/components/ToolCard.vue'
+import ToolIcon from '@/components/ToolIcon.vue'
 
 export default {
   name: 'ToolDetailView',
-  components: { ToolCard },
+  components: { ToolCard, ToolIcon },
   setup() {
     const route = useRoute()
     const tool = ref(null)
@@ -85,7 +86,6 @@ export default {
     const loading = ref(true)
     const loadError = ref('')
 
-    const initials = computed(() => (tool.value?.name || '?').slice(0, 1).toUpperCase())
     const hasDecision = computed(() => {
       const t = tool.value
       return !!(t && (t.pricing || t.region_avail || t.scenario))
@@ -129,7 +129,7 @@ export default {
     onMounted(load)
     watch(() => route.params.slug, load)
 
-    return { tool, related, loading, loadError, initials, hasDecision, load }
+    return { tool, related, loading, loadError, hasDecision, load }
   }
 }
 </script>
@@ -160,6 +160,7 @@ export default {
   font-size: 1.4rem;
   font-weight: 700;
   flex: 0 0 auto;
+  overflow: hidden;
 }
 .eyebrow {
   margin: 0 0 6px;

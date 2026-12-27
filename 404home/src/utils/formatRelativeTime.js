@@ -17,6 +17,22 @@ export function formatRelativeTime(raw, now = new Date()) {
   return String(raw).trim().slice(0, 10)
 }
 
+/**
+ * Compact MM-DD label for card meta lines.
+ * @param {string} raw
+ */
+export function formatMonthDay(raw) {
+  if (!raw) return ''
+  const s = String(raw).trim()
+  const m = s.match(/^\d{4}-(\d{2})-(\d{2})/)
+  if (m) return `${m[1]}-${m[2]}`
+  const d = parseSqliteDate(s)
+  if (Number.isNaN(d.getTime())) return s.slice(0, 10)
+  const mm = String(d.getMonth() + 1).padStart(2, '0')
+  const dd = String(d.getDate()).padStart(2, '0')
+  return `${mm}-${dd}`
+}
+
 function parseSqliteDate(raw) {
   const s = String(raw).trim()
   // SQLite datetime('now') → "YYYY-MM-DD HH:MM:SS" (UTC-ish / local store)

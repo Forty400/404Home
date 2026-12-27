@@ -13,8 +13,10 @@ html[data-theme="light"] {
   --shadow: 0 10px 30px rgba(15, 23, 42, 0.06);
   --on-accent: #FFFFFF;
   --radius: 14px;
-  --font-display: "Fraunces", "Songti SC", "Noto Serif SC", serif;
-  --font-body: "IBM Plex Sans", "PingFang SC", "Microsoft YaHei", sans-serif;
+  /* 中文标题用无衬线（Windows 缺思源宋体会回退 SimSun）；衬线只留给品牌字、热榜序号与封面编号 */
+  --font-display: "IBM Plex Sans", "PingFang SC", "Microsoft YaHei", "Noto Sans SC", "Segoe UI", sans-serif;
+  --font-body: "IBM Plex Sans", "PingFang SC", "Microsoft YaHei", "Noto Sans SC", "Segoe UI", sans-serif;
+  --font-serif: "Fraunces", "Iowan Old Style", "Palatino Linotype", Georgia, "Songti SC", "Noto Serif SC", serif;
 }
 
 html[data-theme="dark"] {

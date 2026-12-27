@@ -2,7 +2,7 @@
   <article class="tool-card card-panel">
     <RouterLink class="main-link" :to="`/tool/${tool.slug}`">
       <div class="top">
-        <div class="icon" aria-hidden="true">{{ initials }}</div>
+        <ToolIcon class="icon" :tool="tool" />
         <div class="meta">
           <h3>
             {{ tool.name }}
@@ -29,20 +29,14 @@
 </template>
 
 <script>
-import { computed } from 'vue'
+import ToolIcon from '@/components/ToolIcon.vue'
 
 export default {
   name: 'ToolCard',
+  components: { ToolIcon },
   props: {
     tool: { type: Object, required: true },
     showHotBadge: { type: Boolean, default: true }
-  },
-  setup(props) {
-    const initials = computed(() => {
-      const name = props.tool.name || '?'
-      return name.slice(0, 1).toUpperCase()
-    })
-    return { initials }
   }
 }
 </script>
@@ -84,6 +78,7 @@ export default {
   font-family: var(--font-display);
   font-weight: 700;
   flex: 0 0 auto;
+  overflow: hidden;
 }
 
 .meta h3 {

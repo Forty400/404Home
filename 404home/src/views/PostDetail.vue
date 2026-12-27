@@ -17,12 +17,7 @@
           post.source_name || post.source_url
         }}</a>
       </p>
-      <img
-        v-if="post.cover"
-        class="cover"
-        :src="post.cover"
-        :alt="post.title"
-      />
+      <PostCover class="cover" :post="post" size="lg" />
       <div v-if="htmlBody" class="content html-body" v-html="htmlBody" />
       <div v-else class="content">
         <template v-for="(block, i) in bodyBlocks" :key="i">
@@ -53,6 +48,7 @@ import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { api } from '@/api'
 import { formatRelativeTime } from '@/utils/formatRelativeTime'
+import PostCover from '@/components/PostCover.vue'
 import { parsePostBody } from '@/utils/parsePostBody'
 import { pickRelatedPosts } from '@/utils/pickRelatedPosts'
 import { looksLikeHtml, sanitizeHtml } from '@/utils/sanitizeHtml'
@@ -66,6 +62,7 @@ const TOPIC_LABELS = {
 
 export default {
   name: 'PostDetailView',
+  components: { PostCover },
   props: {
     postType: { type: String, default: 'news' }
   },
@@ -169,13 +166,16 @@ time {
   color: var(--accent);
 }
 .cover {
-  display: block;
   width: 100%;
-  max-height: 320px;
-  object-fit: cover;
-  border-radius: 12px;
+  aspect-ratio: 16 / 7;
+  max-height: 300px;
+  border-radius: 14px;
   margin-bottom: 18px;
-  border: 1px solid var(--line);
+}
+@media (max-width: 640px) {
+  .cover {
+    aspect-ratio: 16 / 9;
+  }
 }
 .content {
   line-height: 1.75;

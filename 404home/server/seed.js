@@ -86,7 +86,7 @@ const HOT_ARTICLES = [
     type: 'news',
     topic: 'plugin',
     is_hot: 1,
-    cover: '/covers/hot-01.svg',
+    cover: '/covers/hot-02.svg',
     title: 'VS Code / Cursor 生态：AI 补全插件怎么选',
     summary: '从 Copilot、通义灵码到开源补全，个人开发者按「延迟、隐私、价格」三条线选型。',
     content:
@@ -110,7 +110,7 @@ const HOT_ARTICLES = [
     type: 'news',
     topic: 'plugin',
     is_hot: 1,
-    cover: '/covers/hot-03.svg',
+    cover: '/covers/hot-02.svg',
     title: 'Figma AI 与设计插件：从改文案到批量变体',
     summary: '设计侧 AI 更适合「批量出变体 + 文案润色」，而不是一次出终稿。',
     content:
@@ -122,7 +122,7 @@ const HOT_ARTICLES = [
     type: 'tutorial',
     topic: 'plugin',
     is_hot: 0,
-    cover: '/covers/hot-04.svg',
+    cover: '/covers/hot-02.svg',
     title: 'Obsidian / 笔记库：本地 RAG 插件的务实装法',
     summary: '先小库验证检索质量，再上向量索引；别一上来全盘嵌入。',
     content:
@@ -134,7 +134,7 @@ const HOT_ARTICLES = [
     type: 'news',
     topic: 'plugin',
     is_hot: 1,
-    cover: '/covers/hot-05.svg',
+    cover: '/covers/hot-02.svg',
     title: 'JetBrains AI Assistant：IDE 内联与测试生成',
     summary: 'Java/Kotlin 栈可优先看 IDE 原厂助手；注意企业协议与代码上传策略。',
     content:
@@ -146,7 +146,7 @@ const HOT_ARTICLES = [
     type: 'tutorial',
     topic: 'dev',
     is_hot: 1,
-    cover: '/covers/hot-01.svg',
+    cover: '/covers/hot-03.svg',
     title: '用 Cursor 做个人项目：规则文件比「神提示词」更重要',
     summary: '把栈、目录约定、禁止事项写进项目规则，比每次口头叮嘱稳定。',
     content:
@@ -158,7 +158,7 @@ const HOT_ARTICLES = [
     type: 'news',
     topic: 'dev',
     is_hot: 1,
-    cover: '/covers/hot-02.svg',
+    cover: '/covers/hot-03.svg',
     title: 'DeepSeek API：个人试用计费该怎么控成本',
     summary: '服务端代理 + 余额分记账，比前端直打 Key 更安全，也更好做配额。',
     content:
@@ -182,7 +182,7 @@ const HOT_ARTICLES = [
     type: 'news',
     topic: 'dev',
     is_hot: 0,
-    cover: '/covers/hot-04.svg',
+    cover: '/covers/hot-03.svg',
     title: '开源应用框架：Dify / 自建谁更适合一人公司',
     summary: '要速度用托管/低代码；要长期可控再自建工作流引擎。',
     content:
@@ -194,7 +194,7 @@ const HOT_ARTICLES = [
     type: 'tutorial',
     topic: 'dev',
     is_hot: 1,
-    cover: '/covers/hot-05.svg',
+    cover: '/covers/hot-03.svg',
     title: '前端接大模型：流式输出与取消请求的底线实现',
     summary: 'AbortController + 分块渲染足够；别先上复杂状态机。',
     content:
@@ -206,7 +206,7 @@ const HOT_ARTICLES = [
     type: 'tutorial',
     topic: 'method',
     is_hot: 1,
-    cover: '/covers/hot-01.svg',
+    cover: '/covers/hot-04.svg',
     title: '个人开发的 AI 工作流：研究 → 契约 → 红绿测',
     summary: '先写清验收再让模型写代码，比「直接生成一千行」省返工。',
     content:
@@ -218,7 +218,7 @@ const HOT_ARTICLES = [
     type: 'tutorial',
     topic: 'method',
     is_hot: 1,
-    cover: '/covers/hot-02.svg',
+    cover: '/covers/hot-04.svg',
     title: '提示词别玄学：给模型「输入/输出契约」',
     summary: '用 JSON schema 或字段表约束输出，评审和解析都更稳。',
     content:
@@ -230,7 +230,7 @@ const HOT_ARTICLES = [
     type: 'news',
     topic: 'method',
     is_hot: 0,
-    cover: '/covers/hot-03.svg',
+    cover: '/covers/hot-04.svg',
     title: '评估集：个人项目也要 20 条黄金用例',
     summary: '上线前用固定问题集扫一遍回归，比「感觉变聪明了」可靠。',
     content:
@@ -254,7 +254,7 @@ const HOT_ARTICLES = [
     type: 'tutorial',
     topic: 'method',
     is_hot: 1,
-    cover: '/covers/hot-05.svg',
+    cover: '/covers/hot-04.svg',
     title: '一人公司的模型路由：贵模型只做关键步',
     summary: '草稿用便宜模型，定稿/架构用强模型，成本立刻下降。',
     content:
@@ -266,7 +266,7 @@ const HOT_ARTICLES = [
     type: 'news',
     topic: 'news',
     is_hot: 1,
-    cover: '/covers/hot-01.svg',
+    cover: '/covers/hot-05.svg',
     title: '开源权重与许可：个人商用前先看 License',
     summary: '模型能下不等于能商用；许可与使用条款要分开看。',
     content:
@@ -278,7 +278,7 @@ const HOT_ARTICLES = [
     type: 'news',
     topic: 'news',
     is_hot: 1,
-    cover: '/covers/hot-02.svg',
+    cover: '/covers/hot-05.svg',
     title: '本地模型热：Ollama 适合什么、不适合什么',
     summary: '隐私与离线场景香；要强推理与长上下文仍看云端旗舰。',
     content:
@@ -290,7 +290,7 @@ const HOT_ARTICLES = [
     type: 'news',
     topic: 'news',
     is_hot: 1,
-    cover: '/covers/hot-03.svg',
+    cover: '/covers/hot-05.svg',
     title: 'AI 搜索产品：引用链接正在变成标配',
     summary: '无出处的「自信回答」正在失去信任；产品应默认展示来源。',
     content:
@@ -302,7 +302,7 @@ const HOT_ARTICLES = [
     type: 'news',
     topic: 'news',
     is_hot: 0,
-    cover: '/covers/hot-04.svg',
+    cover: '/covers/hot-05.svg',
     title: '评测榜单怎么读：别只看第一名',
     summary: '看任务是否贴近你的场景，以及是否可复现。',
     content:
@@ -326,7 +326,7 @@ const HOT_ARTICLES = [
     type: 'tutorial',
     topic: 'method',
     is_hot: 1,
-    cover: '/covers/hot-01.svg',
+    cover: '/covers/hot-04.svg',
     title: 'SPDD 规划指导手册',
     summary: '用分析 → 画布 → 四层资产 → 生成，把「和 AI 聊着改」收成可审查的契约开发。',
     content: `SPDD（Structured-Prompt-Driven Development）把提示当成一等资产：可版本化、可审查，而不是一次性聊天。本手册按本仓库实战顺序写，帮你规划一次变更该走哪些文档、何时写测试、何时才碰代码。
@@ -367,7 +367,7 @@ REASONS Canvas 的 Operations 必须落到文件路径与 Done when，禁止「�
     type: 'tutorial',
     topic: 'method',
     is_hot: 1,
-    cover: '/covers/hot-02.svg',
+    cover: '/covers/hot-04.svg',
     title: '仓库 SPDD 化教程',
     summary: '从零把现有仓库接上 rules、skills、四层资产与 RAG，让 Agent 默认走契约而不是即兴发挥。',
     content: `「仓库 SPDD 化」不是换框架，而是给 AI 协作装上固定入口：规则提醒、技能工作流、可检索事实、以及每次变更的设计契约。下面按最小可运行顺序说明，可直接对照本仓库目录照做。

@@ -52,7 +52,7 @@ const routes = [
       {
         path: 'news',
         name: 'news',
-        meta: { title: '每日资讯' },
+        meta: { title: 'AI 资讯' },
         component: () => import('@/views/News.vue')
       },
       {

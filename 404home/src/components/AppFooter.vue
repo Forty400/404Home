@@ -7,7 +7,7 @@
       </div>
       <div class="links">
         <RouterLink to="/about">关于</RouterLink>
-        <RouterLink to="/news">每日资讯</RouterLink>
+        <RouterLink to="/news">AI 资讯</RouterLink>
         <RouterLink to="/tutorials">教程资源</RouterLink>
         <RouterLink to="/trial">DeepSeek 试用</RouterLink>
       </div>

@@ -3,9 +3,13 @@ import { shouldShowCategoryNav } from './shouldShowCategoryNav'
 
 describe('shouldShowCategoryNav', () => {
   it('TC-01: tool discovery routes show bar when menu closed', () => {
-    for (const name of ['home', 'category', 'search', 'tool-detail']) {
+    for (const name of ['category', 'search', 'tool-detail']) {
       expect(shouldShowCategoryNav(name, { navOpen: false })).toBe(true)
     }
+  })
+
+  it('TC-01b: home hides bar (categories live in the sidebar card)', () => {
+    expect(shouldShowCategoryNav('home', { navOpen: false })).toBe(false)
   })
 
   it('TC-02: content / trial routes hide bar', () => {
@@ -21,7 +25,7 @@ describe('shouldShowCategoryNav', () => {
     }
   })
 
-  it('TC-03: hamburger open forces hide even on home', () => {
-    expect(shouldShowCategoryNav('home', { navOpen: true })).toBe(false)
+  it('TC-03: hamburger open forces hide even on discovery pages', () => {
+    expect(shouldShowCategoryNav('category', { navOpen: true })).toBe(false)
   })
 })

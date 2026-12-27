@@ -12,6 +12,7 @@
       <table class="table">
         <thead>
           <tr>
+            <th>封面</th>
             <th>标题</th>
             <th>类型</th>
             <th>专题</th>
@@ -22,6 +23,9 @@
         </thead>
         <tbody>
           <tr v-for="post in posts" :key="post.id">
+            <td>
+              <PostCover class="row-cover" :post="post" size="sm" />
+            </td>
             <td>
               <strong>{{ post.title }}</strong>
               <div class="sub">{{ post.summary }}</div>
@@ -59,6 +63,7 @@
 <script>
 import { onMounted, ref } from 'vue'
 import { api } from '@/api'
+import PostCover from '@/components/PostCover.vue'
 
 const TOPIC_LABELS = {
   plugin: '插件',
@@ -84,6 +89,7 @@ function lifecycleLabel(life) {
 
 export default {
   name: 'AdminPosts',
+  components: { PostCover },
   setup() {
     const posts = ref([])
 
@@ -127,4 +133,9 @@ h1 {
   margin-top: 4px;
 }
 .actions { display: flex; gap: 8px; }
+.row-cover {
+  width: 88px;
+  aspect-ratio: 16 / 11;
+  border-radius: 8px;
+}
 </style>
