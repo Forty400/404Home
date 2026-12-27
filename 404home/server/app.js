@@ -14,12 +14,13 @@ const csRoutes = require('./routes/cs')
 const analyticsRoutes = require('./routes/analytics')
 const smartSearchRoutes = require('./routes/smartSearch')
 const ingestRoutes = require('./routes/ingest')
+const uploadRoutes = require('./routes/uploads')
 
 function createApp() {
   const app = new Koa()
 
   app.use(cors())
-  app.use(bodyParser())
+  app.use(bodyParser({ jsonLimit: '10mb' }))
 
   app.use(async (ctx, next) => {
     try {
@@ -43,6 +44,7 @@ function createApp() {
   app.use(analyticsRoutes.routes()).use(analyticsRoutes.allowedMethods())
   app.use(smartSearchRoutes.routes()).use(smartSearchRoutes.allowedMethods())
   app.use(ingestRoutes.routes()).use(ingestRoutes.allowedMethods())
+  app.use(uploadRoutes.routes()).use(uploadRoutes.allowedMethods())
 
   app.use(async (ctx) => {
     if (ctx.path === '/api/health') {

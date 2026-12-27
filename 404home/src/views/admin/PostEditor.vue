@@ -55,8 +55,28 @@
         <div v-else class="preview" v-html="previewHtml" />
       </div>
       <div class="field">
-        <label>封面 URL</label>
-        <input v-model="form.cover" />
+        <label>封面大图（上传图片或填写图片 URL）</label>
+        <div class="cover-editor">
+          <PostCover class="cover-preview" :post="form" size="sm" />
+          <div class="cover-editor-main">
+            <input v-model="form.cover" placeholder="/api/uploads/... 或 https://..." />
+            <div class="upload-row">
+              <label class="btn btn-ghost upload-btn" :class="{ disabled: uploadingCover }">
+                {{ uploadingCover ? '上传中…' : '上传封面' }}
+                <input
+                  type="file"
+                  accept="image/png,image/jpeg,image/webp,image/gif"
+                  hidden
+                  :disabled="uploadingCover"
+                  @change="onCoverFile"
+                />
+              </label>
+              <button v-if="form.cover" class="btn btn-ghost" type="button" @click="form.cover = ''">清除</button>
+            </div>
+            <p v-if="coverError" class="error">{{ coverError }}</p>
+          </div>
+        </div>
+        <p class="hint">建议 16:9 或 16:11 横图，留空时自动使用分类渐变封面。</p>
       </div>
       <div class="field">
         <label>出处名</label>
@@ -90,8 +110,10 @@
 import { computed, onMounted, reactive, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import { api } from '@/api'
+import PostCover from '@/components/PostCover.vue'
 import { looksLikeHtml, sanitizeHtml } from '@/utils/sanitizeHtml'
 import { parsePostBody } from '@/utils/parsePostBody'
+import { uploadImageFile } from '@/utils/uploadImage'
 
 function emptyForm() {
   return {
@@ -118,12 +140,15 @@ function escapeText(s) {
 
 export default {
   name: 'AdminPostEditor',
+  components: { PostCover },
   setup() {
     const route = useRoute()
     const form = reactive(emptyForm())
     const error = ref('')
     const ok = ref('')
     const mode = ref('source')
+    const uploadingCover = ref(false)
+    const coverError = ref('')
 
     const previewHtml = computed(() => {
       const raw = form.content || ''
@@ -159,6 +184,22 @@ export default {
         lifecycle: post.lifecycle || 'draft'
       })
       if (looksLikeHtml(post.content || '')) mode.value = 'preview'
+    }
+
+    async function onCoverFile(event) {
+      const file = event.target.files && event.target.files[0]
+      event.target.value = ''
+      if (!file) return
+      coverError.value = ''
+      uploadingCover.value = true
+      try {
+        const res = await uploadImageFile(file)
+        form.cover = res.url
+      } catch (e) {
+        coverError.value = e.message || '上传失败，请重试'
+      } finally {
+        uploadingCover.value = false
+      }
     }
 
     async function saveDraft() {
@@ -203,7 +244,19 @@ export default {
     }
 
     onMounted(load)
-    return { form, error, ok, mode, previewHtml, saveDraft, publish, archive }
+    return {
+      form,
+      error,
+      ok,
+      mode,
+      previewHtml,
+      uploadingCover,
+      coverError,
+      onCoverFile,
+      saveDraft,
+      publish,
+      archive
+    }
   }
 }
 </script>
@@ -214,6 +267,17 @@ h1 { margin: 0 0 6px; font-family: var(--font-display); }
 .hint { margin: 0; color: var(--ink-soft); font-size: 0.9rem; }
 .form { padding: 22px; display: grid; gap: 12px; max-width: 820px; }
 .field { display: grid; gap: 6px; }
+.cover-editor { display: flex; gap: 12px; align-items: flex-start; }
+.cover-preview {
+  width: 150px;
+  aspect-ratio: 16 / 10;
+  flex: 0 0 auto;
+  border-radius: 10px;
+}
+.cover-editor-main { flex: 1; min-width: 0; display: grid; gap: 6px; }
+.upload-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.upload-btn { cursor: pointer; display: inline-flex; align-items: center; }
+.upload-btn.disabled { opacity: 0.6; pointer-events: none; }
 .body-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
 .tabs { display: flex; gap: 6px; }
 .tab {

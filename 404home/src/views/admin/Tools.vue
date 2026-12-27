@@ -9,6 +9,7 @@
       <table class="table">
         <thead>
           <tr>
+            <th>图标</th>
             <th>名称</th>
             <th>分类</th>
             <th>标记</th>
@@ -18,6 +19,9 @@
         </thead>
         <tbody>
           <tr v-for="tool in tools" :key="tool.id">
+            <td>
+              <ToolIcon class="row-icon" :tool="tool" />
+            </td>
             <td>
               <strong>{{ tool.name }}</strong>
               <div class="sub">{{ tool.summary }}</div>
@@ -55,6 +59,30 @@
         <div class="field">
           <label>官网 URL</label>
           <input v-model="form.url" />
+        </div>
+        <div class="field">
+          <label>工具图标（上传图片或填写图片 URL）</label>
+          <div class="icon-editor">
+            <ToolIcon class="preview-icon" :tool="{ icon: form.icon, name: form.name }" />
+            <div class="icon-editor-main">
+              <input v-model="form.icon" placeholder="/api/uploads/... 或 https://..." />
+              <div class="upload-row">
+                <label class="btn btn-ghost upload-btn" :class="{ disabled: uploadingIcon }">
+                  {{ uploadingIcon ? '上传中…' : '上传图标' }}
+                  <input
+                    type="file"
+                    accept="image/png,image/jpeg,image/webp,image/gif"
+                    hidden
+                    :disabled="uploadingIcon"
+                    @change="onIconFile"
+                  />
+                </label>
+                <button v-if="form.icon" class="btn btn-ghost" type="button" @click="form.icon = ''">清除</button>
+              </div>
+              <p v-if="iconError" class="error">{{ iconError }}</p>
+            </div>
+          </div>
+          <p class="hint">建议 1:1 方形图，PNG / WEBP 透明底更佳；留空时显示工具名称首字。</p>
         </div>
         <div class="field">
           <label>分类</label>
@@ -101,6 +129,8 @@
 <script>
 import { onMounted, reactive, ref } from 'vue'
 import { api } from '@/api'
+import ToolIcon from '@/components/ToolIcon.vue'
+import { uploadImageFile } from '@/utils/uploadImage'
 
 function emptyForm() {
   return {
@@ -109,6 +139,7 @@ function emptyForm() {
     slug: '',
     summary: '',
     url: '',
+    icon: '',
     category_id: null,
     pricing: '',
     region_avail: '',
@@ -122,6 +153,7 @@ function emptyForm() {
 
 export default {
   name: 'AdminTools',
+  components: { ToolIcon },
   setup() {
     const tools = ref([])
     const categories = ref([])
@@ -129,6 +161,8 @@ export default {
     const form = reactive(emptyForm())
     const tagsText = ref('')
     const error = ref('')
+    const uploadingIcon = ref(false)
+    const iconError = ref('')
 
     async function load() {
       const [toolRes, cats] = await Promise.all([
@@ -143,6 +177,7 @@ export default {
       Object.assign(form, emptyForm())
       tagsText.value = ''
       error.value = ''
+      iconError.value = ''
       showForm.value = true
     }
 
@@ -153,6 +188,7 @@ export default {
         slug: tool.slug,
         summary: tool.summary,
         url: tool.url,
+        icon: tool.icon || '',
         category_id: tool.category_id,
         pricing: tool.pricing || '',
         region_avail: tool.region_avail || '',
@@ -164,7 +200,24 @@ export default {
       })
       tagsText.value = (tool.tags || []).join(',')
       error.value = ''
+      iconError.value = ''
       showForm.value = true
+    }
+
+    async function onIconFile(event) {
+      const file = event.target.files && event.target.files[0]
+      event.target.value = ''
+      if (!file) return
+      iconError.value = ''
+      uploadingIcon.value = true
+      try {
+        const res = await uploadImageFile(file)
+        form.icon = res.url
+      } catch (e) {
+        iconError.value = e.message || '上传失败，请重试'
+      } finally {
+        uploadingIcon.value = false
+      }
     }
 
     async function save() {
@@ -204,8 +257,11 @@ export default {
       form,
       tagsText,
       error,
+      uploadingIcon,
+      iconError,
       openCreate,
       openEdit,
+      onIconFile,
       save,
       remove
     }
@@ -235,6 +291,62 @@ h1, h2 {
 .actions {
   display: flex;
   gap: 8px;
+}
+.row-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+.icon-editor {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+.preview-icon {
+  width: 72px;
+  height: 72px;
+  border-radius: 16px;
+  display: grid;
+  place-items: center;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.5rem;
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.icon-editor-main {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 6px;
+}
+.upload-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.upload-btn {
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+}
+.upload-btn.disabled {
+  opacity: 0.6;
+  pointer-events: none;
+}
+.hint {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 0.8rem;
 }
 .modal {
   position: fixed;

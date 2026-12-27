@@ -88,6 +88,9 @@ export const api = {
   updateTool: (id, body) => request(`/tools/${id}`, { method: 'PUT', body }),
   deleteTool: (id) => request(`/tools/${id}`, { method: 'DELETE' }),
 
+  /** 管理员上传图片（工具图标 / 文章封面），返回 { url } */
+  uploadImage: (body) => request('/uploads', { method: 'POST', body }),
+
   getPosts: (params = {}) => {
     const qs = new URLSearchParams(
       Object.entries(params).filter(([, v]) => v !== undefined && v !== '')
