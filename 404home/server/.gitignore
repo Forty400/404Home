@@ -1,7 +1,11 @@
 node_modules/
-data/
+data/*
+!data/eval/
+data/eval/*
+!data/eval/*-golden.json
 .env
 *.db
 *.db-*
 ingest/control.json
 ingest/status.json
+uploads/

@@ -101,7 +101,7 @@
             </button>
             <span class="chat-title">{{ currentTitle }}</span>
           </div>
-          <div class="messages" ref="listEl">
+          <div class="messages" ref="listEl" @scroll.passive="onListScroll">
             <div v-if="!messages.length" class="empty">
               向 DeepSeek 提问。回复按用量扣费；左侧可切换历史会话。
             </div>
@@ -112,7 +112,44 @@
               :class="m.role"
             >
               <span class="role">{{ m.role === 'user' ? '我' : '助手' }}</span>
-              <p>{{ m.content }}</p>
+              <div v-if="m.role === 'assistant' && m.agentSteps && m.agentSteps.length" class="trace">
+                <button type="button" class="trace-head" @click="toggleSteps(m)">
+                  <span
+                    class="trace-dot"
+                    :class="{ live: m.streaming && m.agentSteps.some((s) => s.status === 'running') }"
+                  />
+                  <span>{{ stepsLabel(m) }}</span>
+                  <span class="trace-caret" :class="{ open: m.stepsOpen }">›</span>
+                </button>
+                <ol v-if="m.stepsOpen" class="trace-list">
+                  <li
+                    v-for="(s, si) in m.agentSteps"
+                    :key="s.id || si"
+                    class="trace-step"
+                    :class="s.status"
+                  >
+                    <span class="trace-index">{{ stepIndexLabel(si) }}</span>
+                    <span class="trace-name">{{ s.name }}</span>
+                    <span class="trace-args">{{ argsText(s.args) }}</span>
+                    <span class="trace-result">{{ resultText(s) }}</span>
+                  </li>
+                </ol>
+              </div>
+              <div v-if="m.role === 'assistant' && (m.thinking || m.reasoning)" class="think">
+                <button type="button" class="think-head" @click="toggleThinking(m)">
+                  <span class="think-dot" :class="{ live: m.streaming && !m.content }" />
+                  <span>{{ thinkLabel(m) }}</span>
+                  <span class="think-caret" :class="{ open: m.thinkingOpen }">›</span>
+                </button>
+                <div v-if="m.thinkingOpen" class="think-body">{{ m.thinking || m.reasoning }}</div>
+              </div>
+              <MarkdownView v-if="m.role === 'assistant' && m.content" :content="m.content" />
+              <p v-else-if="m.role === 'user' && m.content">{{ m.content }}</p>
+              <p v-else-if="m.streaming && !m.thinking" class="pending">正在生成…</p>
+              <small
+                v-if="m.tools && m.tools.length && !(m.agentSteps && m.agentSteps.length)"
+                class="tools"
+              >已调用工具：{{ m.tools.join('、') }}</small>
               <small v-if="m.cost_cents" class="cost">本条约 ¥{{ (m.cost_cents / 100).toFixed(2) }}</small>
             </div>
           </div>
@@ -124,17 +161,19 @@
               :disabled="sending"
               @keydown.enter.exact.prevent="send"
             />
-            <button
-              v-if="sending"
-              class="btn"
-              type="button"
-              @click="stopGenerate"
-            >
-              停止生成
-            </button>
-            <button class="btn btn-primary" type="submit" :disabled="sending || !draft.trim()">
-              {{ sending ? '生成中…' : '发送' }}
-            </button>
+            <div class="composer-actions">
+              <button
+                v-if="sending"
+                class="btn"
+                type="button"
+                @click="stopGenerate"
+              >
+                停止生成
+              </button>
+              <button class="btn btn-primary" type="submit" :disabled="sending || !draft.trim()">
+                {{ sending ? '生成中…' : '发送' }}
+              </button>
+            </div>
           </form>
           <p v-if="notice" class="notice" :class="{ err: noticeIsError }">{{ notice }}</p>
         </div>
@@ -147,9 +186,11 @@
 <script>
 import { useAuthModal } from '@/composables/useAuthModal'
 import { useTrialChat } from '@/composables/useTrialChat'
+import MarkdownView from '@/components/MarkdownView.vue'
 
 export default {
   name: 'Trial',
+  components: { MarkdownView },
   setup() {
     const { openLogin, openRegister, tick } = useAuthModal()
     const chat = useTrialChat({ authTick: tick })
@@ -348,7 +389,9 @@ export default {
 .chat-shell {
   display: grid;
   grid-template-rows: auto 1fr auto auto;
-  min-height: min(68vh, 640px);
+  /* Fixed height so .messages is the real scroll container: the composer stays
+     visible and listEl.scrollTop actually reaches the newest streaming bubble. */
+  height: clamp(420px, 70vh, 660px);
   padding: 0;
   overflow: hidden;
 }
@@ -371,11 +414,13 @@ export default {
   white-space: nowrap;
 }
 .messages {
+  min-height: 0;
   padding: 16px;
   overflow-y: auto;
   display: grid;
   gap: 12px;
   align-content: start;
+  overscroll-behavior: contain;
 }
 .empty {
   color: var(--ink-soft);
@@ -394,16 +439,25 @@ export default {
   justify-self: end;
   background: var(--accent-soft);
 }
+.bubble.assistant {
+  justify-self: start;
+  width: 100%;
+  max-width: 100%;
+}
 .bubble .role {
   display: block;
   font-size: 0.75rem;
   color: var(--ink-soft);
   margin-bottom: 4px;
 }
-.bubble p {
+.bubble.user p {
   margin: 0;
   white-space: pre-wrap;
   line-height: 1.45;
+  font-size: 0.95rem;
+}
+.bubble p.pending {
+  margin: 0;
   font-size: 0.95rem;
 }
 .cost {
@@ -412,6 +466,148 @@ export default {
   color: var(--ink-soft);
   font-size: 0.75rem;
 }
+.tools {
+  display: block;
+  margin-top: 6px;
+  color: var(--ink-soft);
+  font-size: 0.75rem;
+}
+.trace {
+  margin: 2px 0 8px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--ink) 3%, var(--bg));
+  border: 1px solid var(--line);
+  font-size: 0.78rem;
+}
+.trace-head {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink-soft);
+  font-size: 0.78rem;
+  cursor: pointer;
+}
+.trace-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--ink-soft);
+  opacity: 0.5;
+}
+.trace-dot.live {
+  opacity: 1;
+  background: var(--accent);
+  animation: think-pulse 1s ease-in-out infinite;
+}
+.trace-caret {
+  display: inline-block;
+  transition: transform 0.15s ease;
+}
+.trace-caret.open {
+  transform: rotate(90deg);
+}
+.trace-list {
+  list-style: none;
+  margin: 6px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+}
+.trace-step {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px;
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+.trace-index {
+  color: var(--ink-soft);
+  opacity: 0.8;
+}
+.trace-name {
+  color: var(--ink);
+  font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-size: 0.76rem;
+}
+.trace-args {
+  font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-size: 0.72rem;
+  opacity: 0.85;
+  word-break: break-all;
+}
+.trace-result {
+  color: var(--accent);
+  font-size: 0.74rem;
+}
+.trace-step.running .trace-result {
+  color: var(--ink-soft);
+}
+.trace-step.err .trace-result {
+  color: #c0392b;
+}
+.think {
+  margin: 2px 0 8px;
+  padding-left: 10px;
+  border-left: 2px solid var(--line);
+}
+.think-head {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink-soft);
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+.think-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--ink-soft);
+  opacity: 0.5;
+}
+.think-dot.live {
+  opacity: 1;
+  background: var(--accent);
+  animation: think-pulse 1s ease-in-out infinite;
+}
+.think-caret {
+  display: inline-block;
+  transition: transform 0.15s ease;
+}
+.think-caret.open {
+  transform: rotate(90deg);
+}
+.think-body {
+  margin-top: 6px;
+  max-height: 220px;
+  overflow-y: auto;
+  white-space: pre-wrap;
+  color: var(--ink-soft);
+  font-size: 0.82rem;
+  line-height: 1.5;
+}
+.pending {
+  color: var(--ink-soft);
+}
+@keyframes think-pulse {
+  0%,
+  100% {
+    transform: scale(0.8);
+    opacity: 0.4;
+  }
+  50% {
+    transform: scale(1.2);
+    opacity: 1;
+  }
+}
 .composer {
   display: grid;
   grid-template-columns: 1fr auto;
@@ -419,6 +615,15 @@ export default {
   padding: 12px;
   border-top: 1px solid var(--line);
   background: color-mix(in srgb, var(--bg-elevated) 90%, transparent);
+}
+.composer-actions {
+  display: grid;
+  gap: 8px;
+  align-content: start;
+  justify-items: stretch;
+}
+.composer-actions .btn {
+  justify-self: stretch;
 }
 .composer textarea {
   resize: vertical;
@@ -476,6 +681,12 @@ export default {
 @media (max-width: 560px) {
   .composer {
     grid-template-columns: 1fr;
+  }
+  .composer-actions {
+    grid-template-columns: 1fr 1fr;
+  }
+  .composer-actions .btn:only-child {
+    grid-column: 1 / -1;
   }
   .composer .btn {
     width: 100%;

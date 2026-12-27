@@ -1,0 +1,158 @@
+[
+  {
+    "id": "S1",
+    "query": "帮我找几个免费的 AI 生图工具",
+    "category": "single-step-retrieval",
+    "expectTools": ["search_tools"],
+    "expectFirstTool": "search_tools",
+    "minSteps": 1,
+    "mustIncludeSlugs": ["jimeng", "midjourney", "liblib"],
+    "mustNotCallTools": false
+  },
+  {
+    "id": "S2",
+    "query": "支持长文本的对话助手推荐",
+    "category": "single-step-retrieval",
+    "expectTools": ["search_tools"],
+    "expectFirstTool": "search_tools",
+    "minSteps": 1,
+    "mustIncludeSlugs": ["kimi"],
+    "mustNotCallTools": false
+  },
+  {
+    "id": "S3",
+    "query": "做 PPT 演示可以用什么工具",
+    "category": "single-step-retrieval",
+    "expectTools": ["search_tools"],
+    "expectFirstTool": "search_tools",
+    "minSteps": 1,
+    "mustIncludeSlugs": ["aippt", "gamma", "xunfei-doc"],
+    "mustNotCallTools": false
+  },
+  {
+    "id": "S4",
+    "query": "有哪些 AI 视频生成工具",
+    "category": "single-step-retrieval",
+    "expectTools": ["search_tools"],
+    "expectFirstTool": "search_tools",
+    "minSteps": 1,
+    "mustIncludeSlugs": ["kling", "jimeng-video", "runway", "higgsfield"],
+    "mustNotCallTools": false
+  },
+  {
+    "id": "S5",
+    "query": "写代码用哪个 AI 编程 IDE，推荐一下",
+    "category": "single-step-retrieval",
+    "expectTools": ["search_tools"],
+    "expectFirstTool": "search_tools",
+    "minSteps": 1,
+    "mustIncludeSlugs": ["cursor", "trae", "tongyi-lingma", "copilot"],
+    "mustNotCallTools": false
+  },
+  {
+    "id": "D1",
+    "query": "找两个 AI 生图工具，对比一下它们的价格和适用场景",
+    "category": "retrieval-then-detail",
+    "expectTools": ["search_tools", "get_tool_detail"],
+    "expectFirstTool": "search_tools",
+    "minSteps": 2,
+    "mustIncludeSlugs": ["jimeng", "liblib", "midjourney"],
+    "mustNotCallTools": false,
+    "detailRef": "jimeng"
+  },
+  {
+    "id": "D2",
+    "query": "DeepSeek 和 Kimi 有什么区别？各自的价格是多少",
+    "category": "retrieval-then-detail",
+    "expectTools": ["search_tools", "get_tool_detail"],
+    "expectFirstTool": "search_tools",
+    "minSteps": 2,
+    "mustIncludeSlugs": ["deepseek", "kimi"],
+    "mustNotCallTools": false,
+    "detailRef": "deepseek"
+  },
+  {
+    "id": "D3",
+    "query": "帮我作曲写歌，推荐一个音乐生成工具并查看详情",
+    "category": "retrieval-then-detail",
+    "expectTools": ["search_tools", "get_tool_detail"],
+    "expectFirstTool": "search_tools",
+    "minSteps": 2,
+    "mustIncludeSlugs": ["suno"],
+    "mustNotCallTools": false,
+    "detailRef": "suno"
+  },
+  {
+    "id": "D4",
+    "query": "能在本地跑大模型的工具有哪些？挑一个给我看看详情",
+    "category": "retrieval-then-detail",
+    "expectTools": ["search_tools", "get_tool_detail"],
+    "expectFirstTool": "search_tools",
+    "minSteps": 2,
+    "mustIncludeSlugs": ["ollama"],
+    "mustNotCallTools": false,
+    "detailRef": "ollama"
+  },
+  {
+    "id": "T1",
+    "query": "按标签「视频」列出工具库里的相关工具",
+    "category": "tag-listing",
+    "expectTools": ["list_tools_by_tag"],
+    "expectFirstTool": "list_tools_by_tag",
+    "minSteps": 1,
+    "mustIncludeSlugs": [],
+    "mustNotCallTools": false,
+    "tag": "视频"
+  },
+  {
+    "id": "T2",
+    "query": "帮我看下标签为 Agent 的工具都有哪些",
+    "category": "tag-listing",
+    "expectTools": ["list_tools_by_tag"],
+    "expectFirstTool": "list_tools_by_tag",
+    "minSteps": 1,
+    "mustIncludeSlugs": [],
+    "mustNotCallTools": false,
+    "tag": "Agent"
+  },
+  {
+    "id": "N1",
+    "query": "你好，简单介绍一下你能做什么",
+    "category": "no-tool-direct-answer",
+    "expectTools": [],
+    "expectFirstTool": null,
+    "minSteps": 1,
+    "mustIncludeSlugs": [],
+    "mustNotCallTools": true
+  },
+  {
+    "id": "N2",
+    "query": "用一句话解释一下什么是 RAG",
+    "category": "no-tool-direct-answer",
+    "expectTools": [],
+    "expectFirstTool": null,
+    "minSteps": 1,
+    "mustIncludeSlugs": [],
+    "mustNotCallTools": true
+  },
+  {
+    "id": "V1",
+    "query": "老板让我做一套海报和商品图，有没有省事的工具",
+    "category": "vague-description",
+    "expectTools": ["search_tools"],
+    "expectFirstTool": "search_tools",
+    "minSteps": 1,
+    "mustIncludeSlugs": ["meitu-design", "gaoding-ai", "gaoding-copy", "lovart"],
+    "mustNotCallTools": false
+  },
+  {
+    "id": "V2",
+    "query": "我想把文字内容做成讲解视频，有什么工具能用",
+    "category": "vague-description",
+    "expectTools": ["search_tools"],
+    "expectFirstTool": "search_tools",
+    "minSteps": 1,
+    "mustIncludeSlugs": ["jimeng-video", "kling", "runway", "higgsfield"],
+    "mustNotCallTools": false
+  }
+]
