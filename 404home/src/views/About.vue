@@ -23,6 +23,11 @@
           ——双路召回 + RRF + LLM 精排；评测脚本与 MCP 工具可指到文件。
         </li>
         <li>
+          <strong>站内 Agent 工具闭环</strong>
+          ——手写 function-calling loop，三工具（检索 / 详情 / 标签）schema 与 MCP 共用一份，末步
+          <code>tool_choice:'none'</code> 收口；<code>/trial</code> 内可展开查看调用轨迹。
+        </li>
+        <li>
           <strong>双角色 JWT 与账本用分</strong>
           ——user / admin 分离；改余额必须经 wallet_ledger，禁止裸改。
         </li>
@@ -34,7 +39,7 @@
       </p>
 
       <p class="non-goal">
-        <strong>非目标（本窗口）</strong>：不做 ChatBI、Multi-Agent、在线支付 / 微信登录。
+        <strong>非目标（本窗口）</strong>：不做 ChatBI、Multi-Agent、联网研究员、在线支付 / 微信登录；Agent 只做只读工具闭环，不做写操作。
       </p>
     </article>
   </div>

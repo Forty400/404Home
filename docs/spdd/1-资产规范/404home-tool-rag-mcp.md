@@ -17,12 +17,13 @@
 1. **实体切分**：以 `tools` 行为实体，按字段生成 `tool_chunks`；禁止整站单文档糊进向量库。
 2. **双路召回**：关键词路与向量路各取 `RETRIEVE_K`（默认 20）条（tool 级去重后），再 **RRF**（`k` 默认 60）融合。
 3. **精排**：对融合候选做 LLM 精排，输出 **top-5** 与每条非空 **`reason`**；失败必须降级为 RRF 顺序，禁止 500 吞没。
+   - **降级链（2026-12-20 起）**：Embedding 未配置或向量路异常 → 不走向量，直接对 `tools` 表做关键词兜底（`keywordSearchTools`），返回 200 + `meta.degraded=true` + `meta.mode='keyword'` + `meta.notice`；访客侧不暴露内部错误码。
 4. **API**：`POST /api/smart-search`；请求 `{ q, rerank? }`；响应 `{ items, meta }`；`items[i]` 含 tool 摘要、`score`、`reason`。
 5. **密钥**：Embedding / LLM Key 仅服务器 env；前端禁止持有。
 6. **Stub**：测试与 CI 必须可用 `EMBEDDING_STUB=1`、`DEEPSEEK_STUB=1` 全离线跑通。
 7. **默认向量后端**：`VECTOR_BACKEND=sqlite`；Qdrant 仅可选，未实现时不得假装已接通。
 8. **计费默认关**：`SMART_SEARCH_BILLING=0`；若开启必须走 wallet ledger（`reason=smart_search`）。
-9. **MCP**：独立包，只读三工具：`search_tools`、`get_tool_detail`、`list_tools_by_tag`；不得暴露写库/admin。
+9. **MCP**：独立包，只读三工具：`search_tools`、`get_tool_detail`、`list_tools_by_tag`；不得暴露写库/admin。**工具 schema 与站内 Agent 共用 `shared/agent-tool-specs.json`**（2026-12-28 起，`mcp-server` 的 `inputSchema` 直接取 `spec.parameters`，禁止手写第二份）。
 10. **兼容**：不得破坏现有 `/api/tools` LIKE 与 `/trial` 计费闭环。
 11. **证据**：对外宣称 Recall@5 提升必须来自 `eval-recall-at-5.js`（或后续同等脚本）对 golden 集的输出。
 

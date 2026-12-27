@@ -6,7 +6,8 @@
 
 仓库：https://github.com/Forty400/404Home  
 工程契约（SPDD）：[../docs/spdd/README.md](../docs/spdd/README.md)  
-智能检索技术说明：[docs/智能检索-技术说明.md](./docs/智能检索-技术说明.md)
+智能检索技术说明：[docs/智能检索-技术说明.md](./docs/智能检索-技术说明.md)  
+Agent 工具闭环技术说明（工具 loop / SSE / 评测 / 轨迹）：[docs/agent-tool-loop-技术说明.md](./docs/agent-tool-loop-技术说明.md)
 
 ## 先看路径 A · 流式试用（约 5 步）
 
@@ -28,7 +29,16 @@
 4. 输入自然语言（如「适合做海报的免费 AI」）→ 见 ≤5 条结果与 `reason`
 5. （可选）`npm run eval:recall` 打印 LIKE 基线 vs 新链路 Recall@5；MCP 见 [`mcp-server/README.md`](./mcp-server/README.md)
 
-自动化：`npm test`（前端 vitest + 服务端 node:test，含 auth / wallet / chat / **smart-search** P0）。
+## 先看路径 C · Agent 多步工具调用（约 3 步）
+
+1. 配置好 `DEEPSEEK_API_KEY`（可选 `EMBEDDING_API_KEY` + `npm run reindex:tools` 启用双路召回）后 `npm run dev`
+2. `/trial` 发一条需要多步的消息，如「帮我找几个免费的 AI 生图工具，并对比其中两个的付费方式」→ 应看到：
+   - 回复上方出现 **Agent 轨迹**（`① search_tools … ② get_tool_detail …`），运行中逐条追加，结束后自动收起、点击可再次展开
+   - 工具结果统一信封 `{ok:true,…}` / `{ok:false,error}`；模型可在同一步调多个工具，末步被 `tool_choice:'none'` 强制收口
+   - 刷新页面后历史消息仍能展开同一份轨迹（来自 `chat_messages.tool_trace`）
+3. （评测）`npm run eval:agent:stub` 离线验脚本；`npm run eval:agent` 跑 15 条 golden 输出 `server/data/eval/agent-eval-latest.json`（带 `env:{embedding,rerank,degradedCount}` 口径标记）
+
+自动化：`npm test`（前端 vitest + 服务端 node:test，含 auth / wallet / chat / **smart-search** / **agent 工具层** / **agent 评测** P0）。
 
 ## 架构简图
 
@@ -55,6 +65,9 @@ Browser ──/api/chat/completions/stream (SSE)──► Koa ── llm adapter
 | SSE 流式 + LLM 适配层（≥2 provider 可配） | [deepseek-chat](../docs/spdd/1-资产规范/404home-deepseek-chat.md) | [ADR-20261109](../docs/spdd/2-adr决策/ADR-20261109-trial-sse-llm-adapter.md) | `server/test/chat-stream-p0.test.js` TC-S01…S05 |
 | 作品集窗口聚焦试用计费，冻结低信号扩张 | architecture 对外叙事段 | [portfolio-freeze](../docs/spdd/2-adr决策/ADR-20261015-portfolio-freeze.md)；流式局部解冻见 ADR-20261109 | 本 README · `/about` |
 | 工具实体切分 + 双路 RRF + LLM 精排 + MCP | [tool-rag-mcp](../docs/spdd/1-资产规范/404home-tool-rag-mcp.md) | [ADR-20261105](../docs/spdd/2-adr决策/ADR-20261105-tool-rag-mcp.md) | `server/test/smart-search-p0.test.js`；`npm run eval:recall` |
+| 站内只读 Agent 闭环：手写 function-calling loop + 三工具 schema 与 MCP 同源 + `tool_choice:'none'` 收口 | [deepseek-chat §2.11/§2.26](../docs/spdd/1-资产规范/404home-deepseek-chat.md) | [ADR-20261224](../docs/spdd/2-adr决策/ADR-20261224-agent-tool-loop.md) | `server/test/agent-tools-p0.test.js` TC-AT01…06；`server/test/chat-agent-p0.test.js` TC-A01…A06 |
+| Agent 评测集 15 条 + 可复跑脚本（工具选择 / 多步 / 命中@3 / p95 / 成本 / 步数上限） | [deepseek-chat §2.27](../docs/spdd/1-资产规范/404home-deepseek-chat.md) | [ADR-20261224](../docs/spdd/2-adr决策/ADR-20261224-agent-tool-loop.md) | `server/test/eval-agent-p0.test.js` TC-E01…E04；`npm run eval:agent:stub` / `eval:agent` |
+| Agent 轨迹 UI：SSE `tool_call/tool_result` 增量 + 历史 `tool_trace` 回放 | [deepseek-chat §2.28](../docs/spdd/1-资产规范/404home-deepseek-chat.md) | [ADR-20261224](../docs/spdd/2-adr决策/ADR-20261224-agent-tool-loop.md) | `src/utils/agentTrace.spec.js`；`/trial` 手测 |
 | 路由懒加载；入口 vendor gzip **46.20 KiB**，`/trial` JS gzip **3.13 KiB**（2026-10-18 build） | architecture 规则 11 | [perf-baseline](../docs/spdd/2-adr决策/ADR-20261015-perf-baseline.md) | `npm run build` 输出；无 Lighthouse 门禁 |
 
 面试可口述的 3 个深故事：双角色 JWT、分账用分、邮箱缓存——上表可直接指到文件。
@@ -64,7 +77,7 @@ Browser ──/api/chat/completions/stream (SSE)──► Koa ── llm adapter
 - 微信登录 / 支付、短信、小程序
 - 资讯运营扩张、联网研究员 / ChatBI / Multi-Agent / A2UI、微前端、全仓 TypeScript
 - 以管理后台 CRUD 当主线演示
-- （例外）工具 RAG + MCP 已由 [ADR-20261105](../docs/spdd/2-adr决策/ADR-20261105-tool-rag-mcp.md) 局部解冻；Trial SSE + LLM 适配由 [ADR-20261109](../docs/spdd/2-adr决策/ADR-20261109-trial-sse-llm-adapter.md) 局部解冻
+- （例外）工具 RAG + MCP 已由 [ADR-20261105](../docs/spdd/2-adr决策/ADR-20261105-tool-rag-mcp.md) 局部解冻；Trial SSE + LLM 适配由 [ADR-20261109](../docs/spdd/2-adr决策/ADR-20261109-trial-sse-llm-adapter.md) 局部解冻；**站内只读 Agent 工具闭环**（三工具 / 手写 loop / 评测 / 轨迹）由 [ADR-20261224](../docs/spdd/2-adr决策/ADR-20261224-agent-tool-loop.md) 局部解冻（Multi-Agent / ChatBI / 联网研究员仍冻结）
 
 详见 [ADR-20261015-portfolio-freeze](../docs/spdd/2-adr决策/ADR-20261015-portfolio-freeze.md)、[ADR-20261109](../docs/spdd/2-adr决策/ADR-20261109-trial-sse-llm-adapter.md)。
 
@@ -114,7 +127,9 @@ npm run dev
 | `npm run lint` | 代码检查 |
 | `npm run server` | 启动 Koa API |
 | `npm run dev` | 同时启动前台与 API |
-| `npm test` | 前端单测 + 服务端 P0（auth/wallet/chat） |
+| `npm run eval:agent:stub` | 离线 Agent 评测冒烟（脚本化上游，不调真实模型） |
+| `npm run eval:agent` | 真实 Agent 评测（15 条 golden，输出 `server/data/eval/agent-eval-latest.json`） |
+| `npm test` | 前端单测 + 服务端 P0（auth/wallet/chat/smart-search/agent 工具层/agent 评测） |
 
 ## 目录结构
 

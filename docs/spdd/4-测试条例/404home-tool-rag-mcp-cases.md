@@ -57,13 +57,21 @@
 - **Then**: HTTP 400，`code=INVALID_QUERY`
 - **Notes**:
 
-### TC-07 · Embedding 未配置且非 stub
+### TC-07 · Embedding 未配置且非 stub → 关键词兜底
 
 - Priority: P1
 - **Given**: 无 `EMBEDDING_API_KEY` 且 `EMBEDDING_STUB≠1`
-- **When**: 需要向量路的 smartSearch 或 reindex
-- **Then**: 503，`code=EMBEDDING_NOT_CONFIGURED`（或仅关键词路 + `meta.warnings`——若选后者须在规范写死；**默认采用 503**）
-- **Notes**: 实现选定一种后更新本条与规范保持一致
+- **When**: `POST /api/smart-search`
+- **Then**: HTTP 200；`items` 为按关键词命中的工具（≤5）；`meta.degraded=true`、`meta.mode='keyword'`、`meta.notice` 非空；访客不看到内部错误码
+- **Notes**: 2026-12-20 由「503 EMBEDDING_NOT_CONFIGURED」改为关键词兜底（见规范规则 3 续）；`smart-search-p0` TC-07 覆盖
+
+### TC-07b · 降级后整句需求仍可命中
+
+- Priority: P1
+- **Given**: 同 TC-07（未配置 embedding）
+- **When**: 查询「帮我做一份年终汇报PPT」
+- **Then**: 200；`items` 至少含 1 款 PPT 工具（AiPPT / Gamma / 讯飞智文）
+- **Notes**: 对应首页搜索框「一句话找工具」；`smart-search-p0` TC-07b 覆盖
 
 ### TC-08 · 无命中返回空列表而非 500
 
