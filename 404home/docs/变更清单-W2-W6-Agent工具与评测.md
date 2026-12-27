@@ -2,7 +2,7 @@
 
 > 范围：404Home 站内 Agent（function-calling loop）收尾两部分，对齐「简历三块」里的「三工具同源」与「真实评测数字」。
 > 范围：404Home 站内 Agent（function-calling loop）收尾两部分，对齐「简历三块」里的「三工具同源」与「真实评测数字」。
-> 状态（2026-12-27）：W1/W2/W5/W6 代码、测试、文档已落地；「真 key 手测 /trial 带精排」与「配置 `EMBEDDING_API_KEY` 后 `env.embedding:true` 的评测」待 key，计划文档同步修订未做。
+> 状态（2026-12-27）：W1/W2/W5/W6 代码、测试、文档已落地；「真 key 手测 /trial 带精排」与「配置 `EMBEDDING_API_KEY` 后 `env.embedding:true` 的评测」待 key；计划文档（外部路径）已同步并附实施后修订注记。
 > 已完成范围外：W5 前端轨迹 UI（`src/utils/agentTrace.js` + `useTrialChat.js` + `Trial.vue`）已做；仍不做新端点 `/api/chat/agent/stream`、`chat_tool_calls` 落库。
 > 参考现状：`server/services/llm/agent.js`、`tools.js`、`openaiCompat.js`、`routes/chat.js` 已实现 loop + 计费（当前 `npm test` 83 条全绿）。
 
@@ -114,7 +114,7 @@
 - [x] **SPDD ADR 新增**（`docs/spdd/2-adr决策/ADR-20261224-agent-tool-loop.md`，格式照 `ADR-20261021-hot-articles-home.md`：Status/Date/Related/Supersedes/Context/Decision/Consequences）
   - 决策：手写 function-calling loop，不引入 LangChain（零新依赖、每步可讲、复用已有检索链 `smartSearch`）；
   - `Supersedes`：局部放宽 `ADR-20261015-portfolio-freeze` 中「多模型/Agent」对**站内只读 Agent 工具闭环**的冻结；仍冻结 Multi-Agent / ChatBI / 联网研究员。
-- [ ] **计划文档同步修订**（`C:\Users\Administrator\WorkBuddy\2026-12-11-00-36-49\output\404Home-AI-Agent-改造计划.md`）：`AGENT_MAX_STEPS`→`CHAT_AGENT_MAX_STEPS`、`AGENT_ENABLED`→`CHAT_AGENT_TOOLS`、新端点→旧端点默认增强、`docs/spdd` 与 `docs/adr` 路径改为工作区 `AI_SPACE/docs/spdd/`（`1-资产规范` / `2-adr决策` / `3-测试边界` / `4-测试条例`）、步数默认 4 注记。
+- [x] **计划文档同步修订**（`C:\Users\Administrator\WorkBuddy\2026-12-11-00-36-49\output\404Home-AI-Agent-改造计划.md`）：`AGENT_MAX_STEPS`→`CHAT_AGENT_MAX_STEPS`、`AGENT_ENABLED`→`CHAT_AGENT_TOOLS`、新端点→旧端点默认增强、`docs/spdd` 与 `docs/adr` 路径改为工作区 `AI_SPACE/docs/spdd/`（`1-资产规范` / `2-adr决策` / `3-测试边界` / `4-测试条例`）、步数默认 4 注记。
 
 ### 2.3 W6 验收
 
