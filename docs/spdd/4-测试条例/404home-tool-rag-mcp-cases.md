@@ -1,7 +1,7 @@
 # 测试条例 · 工具智能检索（RAG + MCP）
 
-- Status: active
-- Related ADR: `docs/spdd/2-adr决策/ADR-20261105-tool-rag-mcp.md`
+- Status: partially superseded（2026-12-30；TC-01~05、07、07b 的向量/降级口径作废，新链路见 `404home-content-search-cases.md` TC-CS01~13）
+- Related ADR: `docs/spdd/2-adr决策/ADR-20261105-tool-rag-mcp.md`（已被 ADR-20261230 局部取代）
 - Related boundary: `docs/spdd/3-测试边界/404home-tool-rag-mcp.md`
 - Related canvas: `docs/spdd/canvases/20261105-tool-rag-mcp.md`
 - Code tests: `404home/server/test/smart-search-p0.test.js`（实现时创建）

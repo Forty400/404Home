@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>404Home 站内搜索与内容模块 · UX v2（定稿版）</title>
+<style>
+/* ============================================================
+   0. 主题 token —— 直接对齐 src/assets/main.css，不新造颜色
+   ============================================================ */
+:root {
+  --bg: #F5F7FB;
+  --bg-elevated: #FFFFFF;
+  --ink: #0F172A;
+  --ink-soft: #475569;
+  --line: #E5E7EB;
+  --accent: #4D6BFE;
+  --accent-soft: #EAEFFE;
+  --hot: #C2410C;
+  --sans: "IBM Plex Sans", "PingFang SC", "Microsoft YaHei", "Noto Sans SC", "Segoe UI", sans-serif;
+  --serif: "Fraunces", "Iowan Old Style", "Palatino Linotype", Georgia, "Songti SC", serif;
+  --mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --mark: color-mix(in srgb, var(--accent) 20%, transparent);
+  --ok: #087443;
+  --warn-bg: #FFF8E8;
+  --warn-line: #F5E1B8;
+  --warn-ink: #8A5A0B;
+  --danger: #B42318;
+  --danger-bg: #FDECE8;
+  --ok-bg: #E8F5EE;
+  --shadow: 0 22px 60px -28px rgba(15, 23, 42, 0.35);
+}
+html[data-theme="dark"] {
+  --bg: #0F1117;
+  --bg-elevated: #1A1D27;
+  --ink: #E8EAED;
+  --ink-soft: #9AA0A6;
+  --line: #2A2F3A;
+  --accent: #6B85FF;
+  --accent-soft: #1E2438;
+  --hot: #F97316;
+  --mark: color-mix(in srgb, var(--accent) 32%, transparent);
+  --ok: #34D399;
+  --warn-bg: #2A2416;
+  --warn-line: #4A3F1F;
+  --warn-ink: #F2C46B;
+  --danger: #F87171;
+  --danger-bg: #2E1A1A;
+  --ok-bg: #16281F;
+  --shadow: 0 22px 60px -28px rgba(0, 0, 0, 0.7);
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: var(--sans);
+  color: var(--ink);
+  background-color: var(--bg);
+  background-image: radial-gradient(color-mix(in srgb, var(--ink) 7%, transparent) 1px, transparent 1px);
+  background-size: 26px 26px;
+  font-size: 14px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+code { font-family: var(--mono); font-size: 12px; background: color-mix(in srgb, var(--ink) 6%, var(--bg-elevated)); padding: 1px 6px; border-radius: 5px; color: var(--ink-soft); }
+
+.doc { max-width: 1300px; margin: 0 auto; padding: 44px 28px 90px; }
+.doc-hd { margin-bottom: 26px; }
+.doc-kicker { font-family: var(--serif); font-size: 11.5px; letter-spacing: 0.2em; color: var(--accent); font-weight: 700; }
+.doc-hd h1 { margin: 10px 0 12px; font-size: 33px; line-height: 1.25; letter-spacing: -0.02em; font-weight: 750; }
+.doc-sub { margin: 0; max-width: 860px; color: var(--ink-soft); font-size: 14px; line-height: 1.85; }
+.doc-sub b { color: var(--ink); }
+.toolbar { display: flex; align-items: center; gap: 10px; margin-top: 16px; }
+.theme-btn { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--bg-elevated); color: var(--ink-soft); font: 12px var(--sans); cursor: pointer; }
+.theme-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+.sec { margin-top: 48px; }
+.sec-hd { display: flex; align-items: baseline; gap: 12px; margin-bottom: 14px; }
+.sec-hd .num { font-family: var(--serif); font-size: 13px; color: var(--accent); font-weight: 700; letter-spacing: 0.08em; }
+.sec-hd h2 { margin: 0; font-size: 21px; letter-spacing: -0.01em; }
+.sec-hd .hint { margin-left: auto; font-size: 12px; color: var(--ink-soft); }
+.sec > p.lead { margin: 0 0 14px; color: var(--ink-soft); max-width: 900px; line-height: 1.8; }
+
+.tbl-wrap { overflow-x: auto; border-radius: 14px; }
+.tbl { width: 100%; border-collapse: collapse; background: var(--bg-elevated); border-radius: 14px; overflow: hidden; border: 1px solid var(--line); font-size: 13px; }
+.tbl th { white-space: nowrap; }
+.tbl th { text-align: left; font-size: 11.5px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-soft); font-weight: 700; padding: 11px 14px; background: color-mix(in srgb, var(--ink) 3%, var(--bg-elevated)); border-bottom: 1px solid var(--line); }
+.tbl td { padding: 12px 14px; border-bottom: 1px solid var(--line); vertical-align: top; color: var(--ink-soft); line-height: 1.7; }
+.tbl tr:last-child td { border-bottom: 0; }
+.tbl td b, .tbl td strong { color: var(--ink); }
+.tbl td:first-child { color: var(--ink); font-weight: 600; }
+
+.card-panel { background: var(--bg-elevated); border: 1px solid var(--line); border-radius: 16px; padding: 18px 20px; }
+.card-panel h3 { margin: 0 0 8px; font-size: 14px; }
+.card-panel p { margin: 0; font-size: 13px; color: var(--ink-soft); line-height: 1.8; }
+
+.flag { display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 6px; margin-right: 6px; }
+.flag.fix { background: var(--danger-bg); color: var(--danger); }
+.flag.new { background: var(--accent-soft); color: var(--accent); }
+.flag.ok { background: var(--ok-bg); color: var(--ok); }
+.pill { display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; }
+.pill.p0 { background: var(--danger-bg); color: var(--danger); }
+.pill.p1 { background: var(--warn-bg); color: var(--warn-ink); }
+.pill.p2 { background: color-mix(in srgb, var(--ink) 7%, transparent); color: var(--ink-soft); }
+.pill.fixed { background: var(--ok-bg); color: var(--ok); }
+
+/* 浏览器壳 */
+.frame { background: var(--bg-elevated); border-radius: 18px; box-shadow: var(--shadow), 0 0 0 1px var(--line); overflow: hidden; }
+.frame-bar { display: flex; align-items: center; gap: 10px; padding: 10px 14px; background: color-mix(in srgb, var(--ink) 4%, var(--bg-elevated)); border-bottom: 1px solid var(--line); }
+.dots { display: flex; gap: 6px; }
+.dots i { width: 10px; height: 10px; border-radius: 50%; background: color-mix(in srgb, var(--ink) 15%, transparent); }
+.url { flex: 1; max-width: 480px; font: 12px var(--mono); color: var(--ink-soft); background: var(--bg-elevated); border: 1px solid var(--line); border-radius: 8px; padding: 4px 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.url b { color: var(--ink); font-weight: 600; }
+.frame-note { font-size: 11.5px; color: var(--ink-soft); margin-left: auto; white-space: nowrap; }
+
+/* 站点 header mock（与 AppHeader.vue 一致） */
+.site-hd { display: flex; align-items: center; gap: 18px; padding: 12px 22px; border-bottom: 1px solid var(--line); background: var(--bg-elevated); }
+.brand { font-weight: 800; font-size: 15px; letter-spacing: -0.01em; }
+.brand em { font-style: normal; color: var(--accent); }
+.site-nav { display: flex; gap: 16px; font-size: 12.5px; color: var(--ink-soft); }
+.site-nav .on { color: var(--accent); font-weight: 700; }
+.site-right { margin-left: auto; display: flex; gap: 8px; align-items: center; font-size: 12px; color: var(--ink-soft); }
+.site-right .pill { border: 1px solid var(--line); border-radius: 999px; padding: 4px 10px; font-weight: 400; }
+
+/* 搜索页 */
+.s-page { padding: 24px 26px 32px; }
+.s-head { display: flex; align-items: baseline; gap: 10px; margin-bottom: 12px; }
+.s-head h3 { margin: 0; font-size: 17px; }
+.s-head span { font-size: 12px; color: var(--ink-soft); }
+.s-bar { display: flex; gap: 10px; }
+.s-input { flex: 1; display: flex; align-items: center; gap: 10px; height: 44px; padding: 0 14px; border: 1.5px solid color-mix(in srgb, var(--ink) 14%, transparent); border-radius: 12px; background: var(--bg-elevated); }
+.s-input:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 16%, transparent); }
+.s-input .ico { color: var(--ink-soft); }
+.s-input input { flex: 1; border: 0; outline: 0; font: 14px var(--sans); color: var(--ink); background: transparent; }
+.s-btn { height: 44px; padding: 0 22px; border: 0; border-radius: 12px; background: var(--accent); color: #fff; font-weight: 700; font-size: 13.5px; cursor: pointer; }
+.s-tabs { display: flex; gap: 4px; margin-top: 16px; border-bottom: 1px solid var(--line); }
+.s-tab { padding: 9px 14px; border: 0; background: none; font: 13px var(--sans); color: var(--ink-soft); cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px; }
+.s-tab b { margin-left: 5px; font-weight: 600; color: var(--ink-soft); font-size: 12px; }
+.s-tab.on { color: var(--ink); font-weight: 700; border-bottom-color: var(--accent); }
+.s-tab.on b { color: var(--accent); }
+.chip-row { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; margin-top: 12px; font-size: 12px; color: var(--ink-soft); }
+.chip-row .lbl { margin-right: 2px; }
+.chip { display: inline-flex; align-items: center; gap: 5px; padding: 5px 11px; border-radius: 999px; border: 1px solid var(--line); background: var(--bg-elevated); font: 12px var(--sans); color: var(--ink-soft); cursor: pointer; }
+.chip:hover { border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); }
+.chip.on { background: var(--accent-soft); border-color: color-mix(in srgb, var(--accent) 45%, transparent); color: var(--accent); font-weight: 600; }
+.chip .x { opacity: 0.6; font-weight: 700; }
+.chip.ghost { border-style: dashed; color: var(--ink-soft); }
+.chip .n { font-size: 11px; opacity: 0.7; }
+
+.res-meta { display: flex; align-items: center; gap: 8px; margin-top: 14px; font-size: 12px; color: var(--ink-soft); }
+.res-meta b { color: var(--ink); }
+.res { display: grid; gap: 12px; margin-top: 12px; }
+.rc { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 14px; padding: 15px 17px; border: 1px solid var(--line); border-radius: 14px; background: var(--bg-elevated); }
+.rc:hover { border-color: color-mix(in srgb, var(--accent) 40%, var(--line)); }
+.rc-ico { width: 38px; height: 38px; border-radius: 10px; background: var(--accent-soft); color: var(--accent); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 13px; }
+.rc-ico.art { background: color-mix(in srgb, var(--ink) 7%, transparent); color: var(--ink-soft); }
+.rc-kind { font-size: 11px; letter-spacing: 0.08em; color: var(--ink-soft); text-transform: uppercase; }
+.rc-title { margin: 3px 0 5px; font-size: 15px; font-weight: 700; line-height: 1.45; color: var(--ink); }
+.rc-snip { margin: 0; font-size: 13px; color: var(--ink-soft); line-height: 1.75; }
+.rc-loc { margin-top: 6px; font: 11.5px var(--mono); color: var(--accent); }
+.rc-foot { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; margin-top: 9px; }
+.rc-time { margin-left: auto; font-size: 11.5px; color: var(--ink-soft); }
+.rc-act { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; justify-content: center; font-size: 12.5px; white-space: nowrap; }
+.rc-act a { color: var(--accent); text-decoration: none; font-weight: 600; }
+.tag { font-size: 11.5px; padding: 2px 8px; border-radius: 6px; background: color-mix(in srgb, var(--ink) 6%, transparent); color: var(--ink-soft); }
+.tag.hit { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+mark { background: var(--mark); color: var(--ink); padding: 0 2px; border-radius: 3px; font-weight: 600; }
+.tool-zero { display: flex; align-items: center; gap: 8px; padding: 10px 15px; border: 1px dashed color-mix(in srgb, var(--ink) 16%, transparent); border-radius: 12px; font-size: 12.5px; color: var(--ink-soft); }
+.tool-zero b { color: var(--ink); font-weight: 600; }
+.more-btn { display: inline-flex; align-items: center; gap: 6px; margin-top: 4px; padding: 8px 16px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg-elevated); color: var(--accent); font: 12.5px var(--sans); font-weight: 600; cursor: pointer; }
+.tool-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: 14px; }
+.tool-cell { border: 1px solid var(--line); border-radius: 12px; padding: 12px; background: var(--bg-elevated); }
+.tool-cell .tc-hd { display: flex; align-items: center; gap: 8px; }
+.tool-cell .tc-ic { width: 30px; height: 30px; border-radius: 8px; background: var(--accent-soft); color: var(--accent); display: grid; place-items: center; font-size: 11px; font-weight: 700; }
+.tool-cell b { font-size: 12.5px; }
+.tool-cell p { margin: 7px 0 0; font-size: 11.5px; color: var(--ink-soft); line-height: 1.6; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.pane { display: none; }
+.pane.on { display: block; }
+.notes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 22px; margin-top: 14px; }
+.note { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 8px; font-size: 12.5px; color: var(--ink-soft); line-height: 1.65; }
+.note .n { width: 20px; height: 20px; border-radius: 50%; background: var(--ink); color: var(--bg-elevated); font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center; margin-top: 1px; }
+.note b { color: var(--ink); }
+
+/* 首页 mock */
+.hero-mock { padding: 30px 26px 26px; }
+.hero-eyebrow { display: inline-flex; align-items: center; gap: 7px; font-size: 11.5px; font-weight: 600; color: var(--accent); background: var(--accent-soft); padding: 4px 11px; border-radius: 999px; }
+.hero-mock h1 { margin: 14px 0 8px; font-size: 32px; line-height: 1.2; letter-spacing: -0.02em; }
+.hero-mock h1 em { font-style: normal; color: var(--accent); }
+.hero-lead { margin: 0 0 16px; max-width: 560px; color: var(--ink-soft); font-size: 13.5px; line-height: 1.75; }
+.hero-search { display: flex; gap: 10px; max-width: 660px; }
+.hot-tags { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 12px; font-size: 12px; color: var(--ink-soft); max-width: 680px; }
+.quick-mock { margin-top: 22px; }
+.quick-hd { display: flex; align-items: baseline; gap: 10px; margin-bottom: 8px; font-size: 12.5px; }
+.quick-hd b { font-weight: 700; color: var(--ink); }
+.quick-hd .links { margin-left: auto; display: inline-flex; gap: 14px; color: var(--accent); font-size: 12px; }
+.quick-row { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 9px; }
+.qtool { display: flex; align-items: center; gap: 8px; padding: 8px 9px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg-elevated); }
+.qtool i { width: 28px; height: 28px; border-radius: 8px; background: var(--accent-soft); color: var(--accent); display: grid; place-items: center; font-style: normal; font-size: 11px; font-weight: 700; }
+.qtool span { display: grid; min-width: 0; }
+.qtool b { font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.qtool em { font-style: normal; font-size: 10.5px; color: var(--ink-soft); }
+.tag-find { margin-top: 16px; padding-top: 14px; border-top: 1px dashed var(--line); }
+.ins { display: inline-block; font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 5px; background: var(--ok-bg); color: var(--ok); margin-left: 6px; }
+
+/* 文章详情 */
+.art-wrap { display: grid; grid-template-columns: minmax(0, 1fr) 212px; gap: 24px; padding: 24px 26px 28px; }
+.art-kicker { font-size: 11.5px; letter-spacing: 0.08em; color: var(--accent); font-weight: 700; }
+.art-title { margin: 8px 0 10px; font-size: 21px; line-height: 1.35; }
+.art-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 12px; color: var(--ink-soft); margin-bottom: 12px; }
+.art-body p { margin: 0 0 11px; font-size: 13.5px; color: var(--ink-soft); line-height: 1.9; }
+.art-body h3 { margin: 16px 0 7px; font-size: 15px; padding: 2px 6px; border-radius: 6px; }
+.art-body h3.flash { background: var(--mark); }
+.toc { align-self: start; border: 1px solid var(--line); border-radius: 12px; padding: 13px 15px; background: color-mix(in srgb, var(--ink) 3%, var(--bg-elevated)); position: sticky; top: 16px; }
+.toc h4 { margin: 0 0 7px; font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-soft); }
+.toc ol { margin: 0; padding-left: 16px; font-size: 12.5px; color: var(--ink-soft); line-height: 2; }
+.toc li.on { color: var(--accent); font-weight: 700; }
+.related { margin-top: 18px; border-top: 1px solid var(--line); padding-top: 12px; }
+.related h4 { margin: 0 0 8px; font-size: 11px; letter-spacing: 0.06em; color: var(--ink-soft); text-transform: uppercase; }
+.related ul { margin: 0; padding: 0; list-style: none; }
+.related li { display: flex; gap: 8px; align-items: baseline; padding: 4px 0; font-size: 13px; color: var(--ink); }
+
+/* 状态卡 */
+.states { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.state { background: var(--bg-elevated); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+.state-hd { display: flex; align-items: center; gap: 8px; padding: 9px 14px; border-bottom: 1px solid var(--line); background: color-mix(in srgb, var(--ink) 3%, var(--bg-elevated)); font-size: 12px; color: var(--ink-soft); }
+.state-hd b { color: var(--ink); }
+.state-body { padding: 16px 14px; }
+.empty-zone { text-align: center; padding: 6px 4px; }
+.empty-zone .big { font-size: 13.5px; font-weight: 700; margin-bottom: 4px; }
+.empty-zone p { margin: 0 0 10px; font-size: 12.5px; color: var(--ink-soft); }
+.notice { display: flex; gap: 8px; align-items: center; padding: 9px 12px; border-radius: 10px; background: var(--warn-bg); border: 1px solid var(--warn-line); color: var(--warn-ink); font-size: 12.5px; }
+
+/* 两列对照 */
+.cols2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.foot { margin-top: 52px; padding-top: 14px; border-top: 1px solid var(--line); display: flex; justify-content: space-between; gap: 12px; font-size: 12px; color: var(--ink-soft); }
+
+@media (max-width: 1000px) {
+  .cols2, .states, .notes { grid-template-columns: 1fr; }
+  .tbl { min-width: 780px; }
+  .art-wrap { grid-template-columns: 1fr; }
+  .toc { position: static; order: -1; }
+  .tool-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .quick-row { display: flex; overflow-x: auto; }
+  .doc { padding: 28px 16px 60px; }
+}
+</style>
+</head>
+<body>
+<div class="doc">
+
+  <header class="doc-hd">
+    <div class="doc-kicker">404HOME · UX PROPOSAL · 2026.12 · V2</div>
+    <h1>站内搜索与内容模块 UX v2：把 v1 的「没定死」全部定稿</h1>
+    <p class="doc-sub">
+      v1 方向没问题，问题在落地歧义：mock 导航与真实 AppHeader 不一致、首页漏了「常用工具」区块、
+      <code>?tags=</code> 多选语义没定、无关键词进 /search 没设计、结果卡该不该复用 ToolCard 没写、暗色主题没给 token。
+      本版<b>不换风格</b>，只把 10 处歧义收敛成可编码的定稿；所有 mock 改用 <code>main.css</code> 的真实 CSS 变量，
+      右上角可切暗色直接验证。
+    </p>
+    <div class="toolbar">
+      <button class="theme-btn" type="button" id="themeBtn">切换亮 / 暗主题</button>
+      <span style="font-size:12px;color:var(--ink-soft)">mock 全部走 var(--bg / --ink / --accent …)，不新造色值</span>
+    </div>
+  </header>
+
+  <!-- ============ 00 变更摘要 ============ -->
+  <section class="sec" id="delta">
+    <div class="sec-hd"><span class="num">00</span><h2>v1 → v2 改了什么</h2><span class="hint">10 处，逐条对应</span></div>
+    <div class="tbl-wrap"><table class="tbl">
+      <thead><tr><th style="width:56px">类型</th><th style="width:190px">位置</th><th>v1 的问题</th><th style="width:330px">v2 定稿</th></tr></thead>
+      <tbody>
+        <tr><td><span class="flag fix">修</span></td><td>站点导航 mock</td><td>画成「首页 / 站内搜索 / AI 资讯 / 教程资源 / <b>Agent 试用</b> / 关于」，真实 AppHeader 是「首页 / <b>DeepSeek 试用</b> / 智能检索 / AI 资讯 / 教程资源 / 关于」</td><td>按真实顺序与命名改：只把「智能检索」改名「站内搜索」并指向 /search，「DeepSeek 试用」原样保留</td></tr>
+        <tr><td><span class="flag fix">修</span></td><td>首页 hero 下方</td><td>v1 mock 里搜索框下面直接是热词，<b>漏了现有的「常用工具」区块</b>（6 个 + 「DeepSeek 试用 → / 全部 49 款 →」），实现时容易误删</td><td>明确顺序：搜索框 → 热词 → 常用工具（原样不动）→ <b>按标签找</b>（新增一行，放常用工具下方，不抢主位）</td></tr>
+        <tr><td><span class="flag fix">修</span></td><td>SearchBar 的 note</td><td>Home 里 <code>&lt;SearchBar :note="smartNote"&gt;</code> 文案是「已收录 49 款工具 · 每条结果附<b>推荐理由</b>」，v1 文案表漏了这条</td><td>去掉 mode tab 后 <code>sb-top</code> 整行删除，note 一并移除，不再传</td></tr>
+        <tr><td><span class="flag fix">修</span></td><td>搜索页「分类」chips</td><td>现有 /search 有「试试」「分类（写作/办公/编程/聊天 → /category/:slug）」两行，v1 直接换成标签行，分类入口没交代</td><td>有 q：只留标签行；<b>无 q：保留分类 chips 行</b>（目录态仍需分类导航）</td></tr>
+        <tr><td><span class="flag new">增</span></td><td>无关键词的 /search</td><td>v1 只画了有 q 的结果页；现在无 q 时展示全部工具（pageSize 200）作目录页，删掉就空白</td><td>新增「目录态」：默认 <code>type=tool</code>，ToolCard 网格；切「文章」看 50 篇列表</td></tr>
+        <tr><td><span class="flag new">增</span></td><td><code>?tags=</code> 契约</td><td>没定多选是 AND 还是 OR、chips 从哪来、URL 怎么写</td><td>多选 <b>AND</b>（交集）；URL <code>?tags=MCP,Agent</code> 逗号分隔；chips = 已选固定在前 + 当前结果聚合 top 8，结果空则热门 top 8 兜底</td></tr>
+        <tr><td><span class="flag new">增</span></td><td>结果卡结构</td><td>v1 note 说「沿用 ToolCard 信息密度」，但 ToolCard 是网格卡，混排里放不下</td><td>新建 <code>SearchResultCard.vue</code>：工具/文章同构行卡（左图标 · 中标题+片段+定位+标签 · 右操作）；ToolCard 只在无 q 目录态复用</td></tr>
+        <tr><td><span class="flag new">增</span></td><td>heading 定位跳转</td><td>v1 只写了显示 <code># 工具检索链路 › 三工具 schema 同源</code>，没写点它干嘛</td><td>整行可点 → <code>/tutorials/71#h-三工具 schema 同源</code>，详情页按 hash 匹配 H2/H3 滚动并高亮 1.5s；目录点击同机制</td></tr>
+        <tr><td><span class="flag new">增</span></td><td>暗色主题</td><td>v1 全是硬编码色值（#fff / #F5F7FB / #0F172A），站点有主题灯泡，落地必打架</td><td>全部改 <code>main.css</code> 真实 token（见 07 对照表），不新增颜色；本页可切暗色验证</td></tr>
+        <tr><td><span class="flag new">增</span></td><td>条数与翻页</td><td>没说一页几条、超了怎么办</td><td>每类 20 条，<code>meta.total</code> 给总数，超了显示「还有 N 条 · 查看更多」按钮（limit 翻倍累加，不做分页器）</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <!-- ============ 01 搜索页 · 有 q ============ -->
+  <section class="sec" id="search-q">
+    <div class="sec-hd"><span class="num">01</span><h2>搜索页 · 有 q（修正导航 + 标签来源）</h2><span class="hint">/search?q=MCP</span></div>
+    <div class="frame">
+      <div class="frame-bar">
+        <div class="dots"><i></i><i></i><i></i></div>
+        <div class="url">forty40.online<b>/search?q=MCP</b></div>
+        <div class="frame-note">桌面 1280 · 与 AppHeader 一致</div>
+      </div>
+      <div class="site-hd">
+        <span class="brand">404<em>Home</em></span>
+        <nav class="site-nav">
+          <span>首页</span><span>DeepSeek 试用</span><span class="on">站内搜索</span><span>AI 资讯</span><span>教程资源</span><span>关于</span>
+        </nav>
+        <div class="site-right"><span class="pill">登录</span><span class="pill">注册</span></div>
+      </div>
+      <div class="s-page">
+        <div class="s-head">
+          <h3>站内搜索</h3>
+          <span>搜工具，也搜文章；按标签筛，按命中片段看上下文</span>
+        </div>
+        <form class="s-bar" onsubmit="return false">
+          <label class="s-input"><span class="ico">⌕</span><input type="search" value="MCP" aria-label="搜索关键词"></label>
+          <button class="s-btn" type="submit">搜索</button>
+        </form>
+        <div class="s-tabs" role="tablist">
+          <button class="s-tab on" type="button" data-tab="all">全部<b>2</b></button>
+          <button class="s-tab" type="button" data-tab="tool">工具<b>0</b></button>
+          <button class="s-tab" type="button" data-tab="post">文章<b>2</b></button>
+        </div>
+        <div class="chip-row">
+          <span class="lbl">标签</span>
+          <button class="chip on" type="button">MCP <span class="x">×</span></button>
+          <button class="chip" type="button">Agent <span class="n">2</span></button>
+          <button class="chip" type="button">教程 <span class="n">2</span></button>
+          <button class="chip" type="button">工具 <span class="n">1</span></button>
+          <button class="chip ghost" type="button">清除筛选</button>
+        </div>
+        <div class="res-meta"><span>找到 <b>2</b> 条结果</span><span>·</span><span>关键词「MCP」</span><span>·</span><span>标签 MCP（AND）</span></div>
+        <div class="res">
+          <div class="tool-zero"><b>工具 0 个</b>：没有工具命中「MCP」<span>·</span><span>试试标签「Agent」「工作流」「API」</span></div>
+          <article class="rc">
+            <div class="rc-ico art">文</div>
+            <div>
+              <div class="rc-kind">教程 · AI 开发</div>
+              <div class="rc-title">如何输出一个自己的 MCP：以 404Home 工具检索为例</div>
+              <p class="rc-snip">…手写一个 <mark>MCP</mark> 服务：把 search_tools、get_tool_detail 按 <mark>MCP</mark> 协议暴露给外部 Agent，工具 schema 与站内共用 shared/agent-tool-specs.json…</p>
+              <div class="rc-loc">↳ # 工具检索链路 › 三工具 schema 同源</div>
+              <div class="rc-foot">
+                <span class="tag hit">MCP</span><span class="tag">Agent</span><span class="tag">工具</span>
+                <span class="rc-time">2026-12-28</span>
+              </div>
+            </div>
+            <div class="rc-act">
+              <a href="#">阅读全文 →</a>
+              <a href="#" style="font-weight:400;color:var(--ink-soft)">跳到该节</a>
+            </div>
+          </article>
+          <article class="rc">
+            <div class="rc-ico art">文</div>
+            <div>
+              <div class="rc-kind">教程 · AI 开发</div>
+              <div class="rc-title">如何搭建自己的 MCP 服务？以 404Home 工具检索为例</div>
+              <p class="rc-snip">…ListTools 返回的 inputSchema 直接取 spec.parameters，站内 function calling 与外部 <mark>MCP</mark> client 看到的是同一份工具定义…</p>
+              <div class="rc-loc">↳ # 最小 MCP server › ListTools</div>
+              <div class="rc-foot">
+                <span class="tag hit">MCP</span><span class="tag">教程</span>
+                <span class="rc-time">2026-12-20</span>
+              </div>
+            </div>
+            <div class="rc-act"><a href="#">阅读全文 →</a><a href="#" style="font-weight:400;color:var(--ink-soft)">跳到该节</a></div>
+          </article>
+        </div>
+      </div>
+    </div>
+    <div class="notes">
+      <div class="note"><span class="n">1</span><span><b>导航</b>：只改两处 ——「智能检索」→「站内搜索」、<code>/smart-search</code> → <code>/search</code>；顺序与「DeepSeek 试用」原样不动。</span></div>
+      <div class="note"><span class="n">2</span><span><b>标签 chips</b>：已选固定在前（带 ×），后面是<b>当前结果聚合</b> top 8 带计数；结果空 → 热门 top 8 兜底；「清除筛选」只在有已选时出现。</span></div>
+      <div class="note"><span class="n">3</span><span><b>多选 = AND</b>：<code>?tags=MCP,Agent</code> 取交集，与 q 也是 AND；交集为 0 走「筛选过窄」空态（v1 第 4 节），不静默放宽。</span></div>
+      <div class="note"><span class="n">4</span><span><b>定位行可点</b>：整行是链接，跳到文章对应 heading 并高亮；右侧「跳到该节」是同一 href 的次要入口。</span></div>
+      <div class="note"><span class="n">5</span><span><b>不展示 score</b>；文章片段是后端纯文本，前端按 query 分词插 <code>&lt;mark&gt;</code>，不 <code>v-html</code>。</span></div>
+      <div class="note"><span class="n">6</span><span><b>空 q 不显示本页</b>：无 q 时进入 02 的目录态（默认 <code>type=tool</code>）。</span></div>
+    </div>
+  </section>
+
+  <!-- ============ 02 搜索页 · 无 q ============ -->
+  <section class="sec" id="search-empty">
+    <div class="sec-hd"><span class="num">02</span><h2>搜索页 · 无 q（目录态，新增）</h2><span class="hint">导航点进来就是这个页面</span></div>
+    <div class="frame">
+      <div class="frame-bar">
+        <div class="dots"><i></i><i></i><i></i></div>
+        <div class="url">forty40.online<b>/search</b></div>
+        <div class="frame-note">桌面 1280 · 默认 type=tool</div>
+      </div>
+      <div class="s-page" style="padding-top:22px">
+        <div class="s-head"><h3>站内搜索</h3><span>49 个工具 · 50 篇文章；输入关键词，或直接按标签 / 分类逛</span></div>
+        <form class="s-bar" onsubmit="return false">
+          <label class="s-input"><span class="ico">⌕</span><input type="search" placeholder="搜工具、搜文章，例如：PPT、MCP、免费生图" aria-label="搜索"></label>
+          <button class="s-btn" type="submit">搜索</button>
+        </form>
+        <div class="s-tabs" role="tablist">
+          <button class="s-tab on" type="button">工具<b>49</b></button>
+          <button class="s-tab" type="button">文章<b>50</b></button>
+        </div>
+        <div class="chip-row">
+          <span class="lbl">分类</span>
+          <button class="chip" type="button">写作</button>
+          <button class="chip" type="button">办公</button>
+          <button class="chip" type="button">编程</button>
+          <button class="chip" type="button">聊天</button>
+        </div>
+        <div class="chip-row">
+          <span class="lbl">标签</span>
+          <button class="chip" type="button">国内 <span class="n">9</span></button>
+          <button class="chip" type="button">对话 <span class="n">7</span></button>
+          <button class="chip" type="button">写作 <span class="n">6</span></button>
+          <button class="chip" type="button">编程 <span class="n">6</span></button>
+          <button class="chip" type="button">生图 <span class="n">5</span></button>
+          <button class="chip" type="button">视频 <span class="n">5</span></button>
+          <button class="chip" type="button">PPT <span class="n">4</span></button>
+          <button class="chip ghost" type="button">更多标签 ▾</button>
+        </div>
+        <div class="tool-grid">
+          <div class="tool-cell"><div class="tc-hd"><i class="tc-ic">Ai</i><b>AiPPT</b></div><p>输入主题一键生成 PPT，支持大纲、模板切换与在线改稿。</p></div>
+          <div class="tool-cell"><div class="tc-hd"><i class="tc-ic">Ga</i><b>Gamma</b></div><p>用自然语言生成演示文稿、网页与文档。</p></div>
+          <div class="tool-cell"><div class="tc-hd"><i class="tc-ic">讯</i><b>讯飞智文</b></div><p>科大讯飞出品的 AI 写作与 PPT 工具。</p></div>
+          <div class="tool-cell"><div class="tc-hd"><i class="tc-ic">商</i><b>商汤小浣熊</b></div><p>办公场景的 AI 助手，支持文档与 PPT 生成。</p></div>
+          <div class="tool-cell"><div class="tc-hd"><i class="tc-ic">Ka</i><b>Kimi</b></div><p>长文本理解与写作助手。</p></div>
+          <div class="tool-cell"><div class="tc-hd"><i class="tc-ic">De</i><b>DeepSeek</b></div><p>开源大模型对话与代码助手。</p></div>
+          <div class="tool-cell"><div class="tc-hd"><i class="tc-ic">即</i><b>即梦</b></div><p>字节的 AI 图片与视频生成工具。</p></div>
+          <div class="tool-cell"><div class="tc-hd"><i class="tc-ic">可</i><b>可灵</b></div><p>快手可灵 AI 视频生成。</p></div>
+        </div>
+        <div style="text-align:center;margin-top:14px"><button class="more-btn" type="button">还有 41 个工具 · 查看更多</button></div>
+      </div>
+    </div>
+    <div class="notes">
+      <div class="note"><span class="n">1</span><span><b>为什么保留目录态</b>：现在无 q 的 /search 就是「全部工具」入口（首页「全部 49 款 →」、导航都指向它），删掉就成空白页。</span></div>
+      <div class="note"><span class="n">2</span><span><b>默认 type=tool</b>：无 q 时只有「工具 / 文章」两个 tab，没有「全部」——避免把 49 工具 + 50 文章一锅端。</span></div>
+      <div class="note"><span class="n">3</span><span><b>分类 chips</b>：保留现有 4 个（写作/办公/编程/聊天 → <code>/category/:slug</code>），只在无 q 时显示。</span></div>
+      <div class="note"><span class="n">4</span><span><b>工具卡</b>：目录态直接复用现有 <code>ToolCard</code> 四列网格；有 q 的结果态才用 03 的行卡。</span></div>
+    </div>
+  </section>
+
+  <!-- ============ 03 结果卡结构定稿 ============ -->
+  <section class="sec" id="card">
+    <div class="sec-hd"><span class="num">03</span><h2>结果卡结构定稿：SearchResultCard（新组件）</h2><span class="hint">工具 / 文章同构</span></div>
+    <div class="cols2">
+      <div class="card-panel">
+        <h3>为什么不复用 ToolCard</h3>
+        <p>ToolCard 是 <code>tool-grid</code> 里的竖向网格卡（图标 + 名称 + 摘要 + 标签），宽度 1/4 屏；混排结果里文章需要「片段 + heading 定位 + 标签」，横向放不下。硬塞进去要么截断片段，要么把网格拆成单列，两种都难看。</p>
+        <p style="margin-top:8px">定稿：新建 <code>src/components/SearchResultCard.vue</code>，一个组件两个 <code>kind</code>，工具/文章都走它；ToolCard 不动，只服务目录态与分类页。</p>
+      </div>
+      <div class="card-panel">
+        <h3>字段映射</h3>
+        <p><b>文章</b>：icon「文」· kind「教程 · AI 开发」· title · snippet（含 <code>&lt;mark&gt;</code>）· loc（heading 路径，可点）· tags（命中高亮）· time · 操作「阅读全文 / 跳到该节」。</p>
+        <p style="margin-top:6px"><b>工具</b>：icon 复用 <code>ToolIcon</code> · kind「工具 · 分类名」· title · summary（命中词高亮）· 无 loc · tags（命中高亮）· 操作「查看详情 / 官网 ↗」。</p>
+        <p style="margin-top:6px"><b>props</b>：<code>{ item: { type, id, slug, title, snippet, heading, tags, date } }</code>，不含 score。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 04 状态与边界 ============ -->
+  <section class="sec" id="states">
+    <div class="sec-hd"><span class="num">04</span><h2>状态与边界（沿用 v1，补两条文案）</h2><span class="hint">四个必须设计的空态</span></div>
+    <div class="states">
+      <div class="state">
+        <div class="state-hd"><b>零结果</b><span>关键词无命中</span></div>
+        <div class="state-body">
+          <div class="empty-zone">
+            <div class="big">没有找到「量子纠缠」</div>
+            <p>换一个更短的关键词，或按标签看看：</p>
+            <div class="chip-row" style="justify-content:center">
+              <button class="chip" type="button">MCP</button>
+              <button class="chip" type="button">PPT</button>
+              <button class="chip" type="button">Agent</button>
+              <button class="chip" type="button">去 Agent 试用问一句 →</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="state">
+        <div class="state-hd"><b>FTS 降级</b><span>仅 meta.degraded = true 时</span></div>
+        <div class="state-body">
+          <div class="notice">检索服务暂时降级，已切换为关键词匹配（结果可能少于平时）</div>
+          <div class="res" style="margin-top:10px">
+            <div class="rc" style="padding:11px 13px">
+              <div class="rc-ico">Ai</div>
+              <div>
+                <div class="rc-title" style="font-size:13.5px">AiPPT</div>
+                <p class="rc-snip" style="font-size:12.5px">输入主题一键生成 PPT，支持大纲与模板切换。</p>
+              </div>
+              <div class="rc-act"><a href="#">查看详情</a></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="state">
+        <div class="state-hd"><b>筛选过窄</b><span>q + tags 交集为 0</span></div>
+        <div class="state-body">
+          <div class="empty-zone">
+            <div class="big">当前条件下没有结果</div>
+            <p>标签「生图」+ 关键词「MCP」没有交集。</p>
+            <div class="chip-row" style="justify-content:center">
+              <button class="chip on" type="button">移除标签「生图」×</button>
+              <button class="chip" type="button">清除全部条件</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="state">
+        <div class="state-hd"><b>加载 / 失败</b><span>骨架屏与重试</span></div>
+        <div class="state-body">
+          <div style="display:grid;gap:8px">
+            <div class="skeleton-card" style="height:56px;border-radius:12px;border:1px solid var(--line);background:color-mix(in srgb,var(--ink) 5%,var(--bg-elevated))"></div>
+            <div class="skeleton-card" style="height:56px;border-radius:12px;border:1px solid var(--line);background:color-mix(in srgb,var(--ink) 5%,var(--bg-elevated))"></div>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;margin-top:12px;font-size:12.5px;color:var(--ink-soft)">
+            <span>请求失败：搜索出了点问题</span>
+            <button class="s-btn" type="button" style="height:30px;padding:0 12px;font-size:12px">重试</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 05 首页 ============ -->
+  <section class="sec" id="home">
+    <div class="sec-hd"><span class="num">05</span><h2>首页 hero：搜索框 + 常用工具 + 按标签找</h2><span class="hint">顺序定死，常用工具原样保留</span></div>
+    <div class="frame">
+      <div class="frame-bar">
+        <div class="dots"><i></i><i></i><i></i></div>
+        <div class="url">forty40.online<b>/</b></div>
+        <div class="frame-note">桌面 1280 · hero 区块</div>
+      </div>
+      <div class="site-hd">
+        <span class="brand">404<em>Home</em></span>
+        <nav class="site-nav">
+          <span class="on">首页</span><span>DeepSeek 试用</span><span>站内搜索</span><span>AI 资讯</span><span>教程资源</span><span>关于</span>
+        </nav>
+        <div class="site-right"><span class="pill">登录</span><span class="pill">注册</span></div>
+      </div>
+      <div class="hero-mock">
+        <span class="hero-eyebrow"><i></i>AI 工具导航 · 实战教程 · 站内搜索</span>
+        <h1>找对 <em>AI</em> 工具，<br>少走弯路。</h1>
+        <p class="hero-lead">一个搜索框，搜工具也搜文章。关键词、标签都能筛；每条结果带命中片段，直接看到为什么是它。</p>
+        <form class="hero-search" onsubmit="return false">
+          <label class="s-input"><span class="ico">⌕</span><input type="search" placeholder="搜工具、搜文章，例如：PPT、MCP、免费生图" aria-label="站内搜索"></label>
+          <button class="s-btn" type="submit">搜索</button>
+        </form>
+        <div class="hot-tags">
+          <span>试试</span>
+          <button class="chip" type="button">PPT</button>
+          <button class="chip" type="button">配音</button>
+          <button class="chip" type="button">编程</button>
+          <button class="chip" type="button">生图</button>
+          <button class="chip" type="button">对话</button>
+          <button class="chip" type="button">MCP</button>
+          <button class="chip" type="button">SPDD</button>
+          <button class="chip" type="button">RAG</button>
+        </div>
+
+        <div class="quick-mock">
+          <div class="quick-hd"><b>常用工具</b><span class="links"><span>DeepSeek 试用 →</span><span>全部 49 款 →</span></span></div>
+          <div class="quick-row">
+            <div class="qtool"><i>Ai</i><span><b>AiPPT</b><em>办公</em></span></div>
+            <div class="qtool"><i>Ga</i><span><b>Gamma</b><em>办公</em></span></div>
+            <div class="qtool"><i>Ki</i><span><b>Kimi</b><em>对话</em></span></div>
+            <div class="qtool"><i>De</i><span><b>DeepSeek</b><em>对话</em></span></div>
+            <div class="qtool"><i>即</i><span><b>即梦</b><em>生图</em></span></div>
+            <div class="qtool"><i>可</i><span><b>可灵</b><em>视频</em></span></div>
+          </div>
+        </div>
+
+        <div class="tag-find">
+          <div class="hot-tags" style="margin-top:0">
+            <span>按标签找 <span class="ins">v2 新增行</span></span>
+            <button class="chip" type="button">国内 <span class="n">9</span></button>
+            <button class="chip" type="button">对话 <span class="n">7</span></button>
+            <button class="chip" type="button">写作 <span class="n">6</span></button>
+            <button class="chip" type="button">编程 <span class="n">6</span></button>
+            <button class="chip" type="button">生图 <span class="n">5</span></button>
+            <button class="chip" type="button">视频 <span class="n">5</span></button>
+            <button class="chip" type="button">PPT <span class="n">4</span></button>
+            <button class="chip" type="button">Agent <span class="n">3</span></button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="notes">
+      <div class="note"><span class="n">1</span><span><b>插入顺序</b>：搜索框 → 热词 → 常用工具（原样）→ 按标签找（新增，虚线分隔）；下方 main 两栏（热门文章 / 精选热榜 / 按场景找工具）完全不动。</span></div>
+      <div class="note"><span class="n">2</span><span><b>SearchBar 精简</b>：删 <code>sb-top</code>（mode tab + note 整行），只剩 input + 按钮 + 热词；<code>defaultMode</code> / <code>note</code> props 一并删，<code>SMART_HINTS</code> 删。</span></div>
+      <div class="note"><span class="n">3</span><span><b>热词</b>：原 5 个工具词 + 补 3 个文章词（MCP / SPDD / RAG）；点击直接 <code>/search?q=</code>。</span></div>
+      <div class="note"><span class="n">4</span><span><b>标签数字</b>：当前取工具 tags 频次（国内 9…）；文章标签上线后合并计数，数字口径写在接口 <code>meta.tagCounts</code> 里。</span></div>
+    </div>
+  </section>
+
+  <!-- ============ 06 文章详情 ============ -->
+  <section class="sec" id="article">
+    <div class="sec-hd"><span class="num">06</span><h2>文章详情：heading 定位跳转 + 目录 + 同标签相关</h2><span class="hint">搜到片段 → 点进去直接落在那一节</span></div>
+    <div class="frame">
+      <div class="frame-bar">
+        <div class="dots"><i></i><i></i><i></i></div>
+        <div class="url">forty40.online<b>/tutorials/71#h-三工具 schema 同源</b></div>
+        <div class="frame-note">桌面 1280 · 从搜索结果定位进来</div>
+      </div>
+      <div class="site-hd">
+        <span class="brand">404<em>Home</em></span>
+        <nav class="site-nav">
+          <span>首页</span><span>DeepSeek 试用</span><span>站内搜索</span><span>AI 资讯</span><span class="on">教程资源</span><span>关于</span>
+        </nav>
+        <div class="site-right"><span class="pill">登录</span><span class="pill">注册</span></div>
+      </div>
+      <div class="art-wrap">
+        <article>
+          <div class="art-kicker">教程 · AI 开发</div>
+          <h1 class="art-title">如何输出一个自己的 MCP：以 404Home 工具检索为例</h1>
+          <div class="art-meta">
+            <span>2026-12-28</span><span>·</span><span>约 5 分钟</span><span>·</span>
+            <a class="tag-link chip on" href="#" style="text-decoration:none">MCP</a>
+            <a class="tag-link chip" href="#" style="text-decoration:none">Agent</a>
+            <a class="tag-link chip" href="#" style="text-decoration:none">工具</a>
+          </div>
+          <div class="art-body">
+            <h3>工具检索链路</h3>
+            <p>404Home 的站内 Agent 与外部 MCP client 共用同一份工具定义：schema 只有 <code>shared/agent-tool-specs.json</code> 一处来源，改一处两边同时生效。</p>
+            <h3 class="flash">三工具 schema 同源</h3>
+            <p>search_tools、get_tool_detail、list_tools_by_tag 三个工具，站内 function calling 与 MCP ListTools 返回的 inputSchema 完全一致；参数校验、4KB 截断、ms 计时都在同一个 executeTool 里。</p>
+          </div>
+          <div class="related">
+            <h4>相关文章 · 同标签优先</h4>
+            <ul>
+              <li><span class="tag hit">MCP</span>如何搭建自己的 MCP 服务？以 404Home 工具检索为例</li>
+              <li><span class="tag">Agent</span>站内 Agent 工具闭环：5 步上限与末步收口</li>
+              <li><span class="tag">工具</span>工具检索评测：15 条 golden 怎么写的</li>
+            </ul>
+          </div>
+        </article>
+        <aside class="toc">
+          <h4>目录</h4>
+          <ol>
+            <li>工具检索链路</li>
+            <li class="on">三工具 schema 同源</li>
+            <li>最小 MCP server</li>
+            <li>ListTools 与站内同源</li>
+          </ol>
+        </aside>
+      </div>
+    </div>
+    <div class="notes">
+      <div class="note"><span class="n">1</span><span><b>hash 规则</b>：<code>#h-&lt;heading 文本&gt;</code>（取 chunk heading 路径最后一段，中文原样，encodeURIComponent）。onMounted 后找匹配的 h2/h3，<code>scrollIntoView({block:'start'})</code> 并加 1.5s 高亮类（背景用 <code>--mark</code>）。</span></div>
+      <div class="note"><span class="n">2</span><span><b>目录</b>：≥1500 字且 H2 ≥2 才渲染（当前 2 篇：id 27、71）；目录项与 hash 同一套 id，点击不刷新只滚。</span></div>
+      <div class="note"><span class="n">3</span><span><b>标签</b>：来自 <code>posts.tags</code>（手工优先），点击 → <code>/search?tags=xxx</code>。</span></div>
+      <div class="note"><span class="n">4</span><span><b>相关文章</b>：<code>pickRelatedPosts</code> 排序改为同 tag 命中数优先，同 topic 兜底；无同 tag 时保持现状。</span></div>
+    </div>
+  </section>
+
+  <!-- ============ 07 暗色 ============ -->
+  <section class="sec" id="dark">
+    <div class="sec-hd"><span class="num">07</span><h2>暗色主题：全用 main.css 真实 token</h2><span class="hint">点右上角按钮切本页验证</span></div>
+    <div class="tbl-wrap"><table class="tbl">
+      <thead><tr><th style="width:200px">用途</th><th style="width:240px">v1 硬编码</th><th>v2 用变量（亮 / 暗自动）</th></tr></thead>
+      <tbody>
+        <tr><td>卡片 / 弹层底</td><td><code>#fff</code></td><td><code>var(--bg-elevated)</code>（#FFFFFF / #1A1D27）</td></tr>
+        <tr><td>页面底</td><td><code>#F5F7FB</code> / <code>#EEF1F7</code></td><td><code>var(--bg)</code>（#F5F7FB / #0F1117）</td></tr>
+        <tr><td>正文 / 次要文字</td><td><code>#0F172A</code> / <code>#47546C</code></td><td><code>var(--ink)</code> / <code>var(--ink-soft)</code></td></tr>
+        <tr><td>边线</td><td><code>rgba(15,23,42,.08)</code></td><td><code>var(--line)</code>（#E5E7EB / #2A2F3A）</td></tr>
+        <tr><td>主色 / 浅底</td><td><code>#4D6BFE</code> / <code>#EDF1FE</code></td><td><code>var(--accent)</code> / <code>var(--accent-soft)</code>（#4D6BFE·#EAEFFE / #6B85FF·#1E2438）</td></tr>
+        <tr><td>命中高亮 mark</td><td><code>#E4EAFF</code></td><td><code>color-mix(in srgb, var(--accent) 20%, transparent)</code></td></tr>
+        <tr><td>降级提示</td><td><code>#FFF8E8</code> / <code>#8A5A0B</code></td><td>新增局部变量 <code>--warn-bg / --warn-line / --warn-ink</code>，两套主题各给值（唯一新增的 3 个）</td></tr>
+      </tbody>
+    </table></div>
+    <p class="lead" style="margin-top:12px">除降级提示的 3 个局部变量外不新增任何颜色；禁止紫霓虹 / 强 glow 模板（AGENTS.md 第 6 节）。</p>
+  </section>
+
+  <!-- ============ 08 文案对照补充 ============ -->
+  <section class="sec" id="copy">
+    <div class="sec-hd"><span class="num">08</span><h2>文案对照（v1 表 + 3 条漏网）</h2><span class="hint">全部与实现对齐</span></div>
+    <div class="tbl-wrap"><table class="tbl">
+      <thead><tr><th style="width:170px">位置</th><th>旧文案</th><th>新文案</th></tr></thead>
+      <tbody>
+        <tr><td>首页 hero lead</td><td>不用先想好关键词。用一句话说说你要做的事，智能检索给出候选工具，并告诉你为什么推荐它。</td><td>一个搜索框，搜工具也搜文章。关键词、标签都能筛；每条结果带命中片段，直接看到为什么是它。</td></tr>
+        <tr><td>首页 eyebrow</td><td>AI 工具导航 · 实战教程 · 一句话找工具</td><td>AI 工具导航 · 实战教程 · 站内搜索</td></tr>
+        <tr><td><span class="flag new">补</span>首页 SearchBar note</td><td>已收录 49 款工具 · 每条结果附推荐理由</td><td>（删除：mode tab 与 note 整行移除，不再传 note）</td></tr>
+        <tr><td>SearchBar 模式 tab</td><td>✦ 一句话找工具 / 关键词搜</td><td>（删除模式切换，单一输入框）</td></tr>
+        <tr><td>SearchBar 按钮</td><td>智能匹配 / 搜工具</td><td>搜索</td></tr>
+        <tr><td>SearchBar placeholder</td><td>描述你要做的事，例如：帮我做一份年终汇报 PPT</td><td>搜工具、搜文章，例如：PPT、MCP、免费生图</td></tr>
+        <tr><td>搜索页标题 / 导航</td><td>智能检索 / 搜索工具</td><td>站内搜索</td></tr>
+        <tr><td>搜索页副标题</td><td>用一句话描述需求，双路召回 + LLM 精排给出候选与推荐理由</td><td>搜工具，也搜文章；按标签筛，按命中片段看上下文</td></tr>
+        <tr><td><span class="flag new">补</span>搜索页空态</td><td>搜索仅覆盖 AI 工具，不含文章正文。</td><td>没有找到「xxx」+ 热门标签 + 去 Agent 试用问一句（「不含文章正文」作废，已含文章）</td></tr>
+        <tr><td><span class="flag new">补</span>文章详情「相关文章」</td><td>相关文章</td><td>相关文章 · 同标签优先（排序变，标题可保留「相关文章」）</td></tr>
+        <tr><td>结果卡右侧</td><td>0.873（score）</td><td>（删除，不展示分数）</td></tr>
+        <tr><td>About 技术亮点</td><td>工具 RAG + MCP —— 双路召回 + RRF + LLM 精排</td><td>站内检索 —— 切片 + 标签 + SQLite FTS5，发布即同步索引（Op7 同批改）</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <!-- ============ 09 改动清单 ============ -->
+  <section class="sec" id="changes">
+    <div class="sec-hd"><span class="num">09</span><h2>改动清单 v2</h2><span class="hint">依赖后端 Op1–Op6</span></div>
+    <div class="tbl-wrap"><table class="tbl">
+      <thead><tr><th style="width:82px">优先级</th><th style="width:210px">模块 / 文件</th><th>改什么</th><th style="width:180px">依赖</th></tr></thead>
+      <tbody>
+        <tr><td><span class="pill p0">P0</span></td><td><code>src/views/Search.vue</code></td><td>重写：有 q 混排结果（SearchResultCard）+ 无 q 目录态（ToolCard 网格）；类型 tab、标签 chips（AND）、分类 chips 仅无 q、4 状态；读 <code>?q=&amp;tags=&amp;type=</code>；每类 20 条 + 查看更多</td><td><code>POST /api/search</code> 返回 <code>{items, meta:{mode,degraded,total,counts,tagCounts}}</code></td></tr>
+        <tr><td><span class="pill p0">P0</span></td><td><code>src/components/SearchResultCard.vue</code> <span class="pill fixed">新增</span></td><td>行卡组件，<code>kind=post|tool</code>；片段纯文本 + 前端分词插 <code>&lt;mark&gt;</code>；heading 定位行可点</td><td>无</td></tr>
+        <tr><td><span class="pill p0">P0</span></td><td><code>src/views/SmartSearch.vue</code> + <code>router/index.js</code></td><td><code>/smart-search</code> 改为重定向 <code>/search</code>（保留 query）；删文件或只留 redirect 路由；<code>meta.title</code> 改「站内搜索」</td><td>无</td></tr>
+        <tr><td><span class="pill p0">P0</span></td><td><code>src/components/SearchBar.vue</code></td><td>删 <code>sb-top</code>（mode tab + note）、<code>MODES.smart</code>、<code>SMART_HINTS</code>、<code>defaultMode/note</code> props；提交统一 <code>/search?q=</code></td><td>无</td></tr>
+        <tr><td><span class="pill p0">P0</span></td><td><code>src/views/Home.vue</code></td><td>hero lead / eyebrow；热词补 MCP/SPDD/RAG；常用工具下方加「按标签找」行；删 <code>smartNote</code></td><td>标签频次（可先静态取 tools.tags）</td></tr>
+        <tr><td><span class="pill p0">P0</span></td><td><code>src/components/AppHeader.vue</code></td><td>「智能检索」→「站内搜索」，指向 <code>/search</code>；其余导航不动</td><td>无</td></tr>
+        <tr><td><span class="pill p0">P0</span></td><td><code>src/api/index.js</code></td><td>新增 <code>searchContent({q, tags, types, limit})</code> → <code>POST /api/search</code>；<code>smartSearch</code> 移除</td><td>Op4</td></tr>
+        <tr><td><span class="pill p1">P1</span></td><td><code>src/views/PostDetail.vue</code></td><td>标签 chips 可点；≥1500 字且 H2≥2 渲染目录（sticky / 移动折叠）；hash 定位 + 1.5s 高亮；相关文章同 tag 优先</td><td><code>posts.tags</code>、<code>content_chunks.heading</code></td></tr>
+        <tr><td><span class="pill p1">P1</span></td><td><code>src/views/ToolDetail.vue</code></td><td>tags <code>&lt;span&gt;</code> → 链接 chip → <code>/search?tags=xxx</code></td><td>无</td></tr>
+        <tr><td><span class="pill p1">P1</span></td><td><code>src/views/News.vue</code> <code>Tutorials.vue</code></td><td>顶部标签筛选行；选中写 <code>?tag=</code>；<code>getPosts</code> 支持 tag 过滤</td><td><code>getPosts</code></td></tr>
+        <tr><td><span class="pill p1">P1</span></td><td><code>src/views/About.vue</code>、<code>README.md</code></td><td>删「双路召回 + RRF + LLM 精排」，改 FTS5 + 标签 + 发布钩子（与 Op7 同批）</td><td>Op7</td></tr>
+        <tr><td><span class="pill p2">P2</span></td><td><code>src/views/Trial.vue</code></td><td>工具调用结果可展开引用卡片（可选，不阻塞）</td><td>Agent 工具返回</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <!-- ============ 10 决策定稿 ============ -->
+  <section class="sec" id="decisions">
+    <div class="sec-hd"><span class="num">10</span><h2>决策定稿（v1 的 4 条 + v2 补的 5 条）</h2><span class="hint">全部标「已定」，不再等确认</span></div>
+    <div class="tbl-wrap"><table class="tbl">
+      <thead><tr><th style="width:44px">#</th><th style="width:230px">决策点</th><th>定稿</th><th style="width:70px">状态</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>两个搜索页合并？</td><td>合并：<code>/search</code> 统一搜索页，<code>/smart-search</code> 302/重定向并保留 query</td><td><span class="pill fixed">已定</span></td></tr>
+        <tr><td>2</td><td>首页去掉「一句话找工具」模式？</td><td>去掉：单搜索框 + 热词；mode tab 与 note 整行删除</td><td><span class="pill fixed">已定</span></td></tr>
+        <tr><td>3</td><td>文章列表加标签筛选？</td><td>加（P1），<code>getPosts</code> 支持 tag</td><td><span class="pill fixed">已定</span></td></tr>
+        <tr><td>4</td><td>文章目录门槛？</td><td>≥1500 字且 H2≥2（当前 2 篇）</td><td><span class="pill fixed">已定</span></td></tr>
+        <tr><td>5</td><td><code>?tags=</code> 语义与 URL</td><td>多选 AND；<code>?tags=A,B</code> 逗号分隔；与 q 也是 AND</td><td><span class="pill fixed">已定</span></td></tr>
+        <tr><td>6</td><td>标签 chips 来源</td><td>已选固定在前 + 当前结果聚合 top 8；结果空 → 热门 top 8 兜底；「更多标签」展开 tags 表 top 30</td><td><span class="pill fixed">已定</span></td></tr>
+        <tr><td>7</td><td>无 q 的 /search</td><td>目录态：默认 <code>type=tool</code>，ToolCard 网格；只有工具/文章两个 tab；分类 chips 仅在此态显示</td><td><span class="pill fixed">已定</span></td></tr>
+        <tr><td>8</td><td>结果卡复用 ToolCard？</td><td>不复用：新建 SearchResultCard（工具/文章同构行卡）</td><td><span class="pill fixed">已定</span></td></tr>
+        <tr><td>9</td><td>一页几条 / 翻页</td><td>每类 20 条，<code>meta.total</code>；超出「查看更多」limit 翻倍累加，不做分页器</td><td><span class="pill fixed">已定</span></td></tr>
+      </tbody>
+    </table></div>
+    <div class="card-panel" style="margin-top:14px">
+      <h3 style="margin:0 0 8px;font-size:14px">明确不做（沿用 v1）</h3>
+      <ul style="margin:0;padding-left:18px;color:var(--ink-soft);font-size:13px;line-height:1.9">
+        <li>不做 AI 推荐理由 / LLM 精排展示；不展示向量相似度或 BM25 分数</li>
+        <li>不做独立标签页 <code>/tag/:slug</code>（用 <code>/search?tags=</code> 代替）</li>
+        <li>不做搜索联想 / 自动补全、不做 A2UI 卡片渲染</li>
+        <li>不改首页信息架构（热门文章 feed、精选热榜、按场景找工具保持不变）</li>
+      </ul>
+    </div>
+  </section>
+
+  <footer class="foot">
+    <span>404Home · design/ux-content-search-v2.html · 2026-12-30（v1 同目录保留）</span>
+    <span>关联：ADR-20261230-content-search-fts-tag · 画布 canvases/20261230-content-search.md</span>
+  </footer>
+</div>
+
+<script>
+// 主题切换（验证暗色 token）
+document.getElementById('themeBtn').addEventListener('click', function () {
+  var root = document.documentElement;
+  root.setAttribute('data-theme', root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+});
+// 搜索页 tab 切换
+document.querySelectorAll('.s-tabs .s-tab[data-tab]').forEach(function (btn) {
+  btn.addEventListener('click', function () {
+    btn.parentElement.querySelectorAll('.s-tab').forEach(function (t) { t.classList.remove('on'); });
+    btn.classList.add('on');
+    var root = btn.closest('.s-page');
+    root.querySelectorAll('.pane').forEach(function (p) { p.classList.remove('on'); });
+    var pane = root.querySelector('.pane[data-pane="' + btn.dataset.tab + '"]');
+    if (pane) pane.classList.add('on');
+  });
+});
+</script>
+</body>
+</html>

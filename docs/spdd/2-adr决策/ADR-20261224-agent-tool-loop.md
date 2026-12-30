@@ -17,7 +17,7 @@
 2. **三工具、只读、信封统一**：`search_tools({query,limit})` → `smartSearch` 同源检索（keywordFallback / rerank 降级沿用）；`get_tool_detail({idOrSlug})`（数字按 id，否则 slug）；`list_tools_by_tag({tag})`（忽略大小写包含匹配，≤10 条）。成功 `{ok:true,...}`、失败 `{ok:false,error}`；`executeTool` 永不 throw；回填内容 UTF-8 > 4KB 截断为 `{ok,truncated:true,preview,originalBytes}`；trace 记 `ms`。
 3. **schema 单一来源**：`shared/agent-tool-specs.json` 同时生成站内 `TOOL_DEFINITIONS`（`type:function`）与 MCP `ListTools` 的 `inputSchema`，删除两份手写维护。
 4. **步数上限与收口**：默认 `CHAT_AGENT_MAX_STEPS=5`（上限 8）；末步带 `tools` + `tool_choice:'none'` 强制终稿，模型仍给 `tool_calls` 则不执行、返回 `truncated:true`。`CHAT_AGENT_TOOLS=0` 或 `useTools:false` 立即回旧链路；不新开端点，旧 SSE 端点默认增强。
-5. **可复跑评测**：`server/data/eval/agent-golden.json` 15 条（单步检索 / 检索→详情 / 按标签列 / 直接答 / 模糊描述），`server/scripts/eval-agent.js`（`--stub` / `--limit N`）输出 `tool_selection_acc / multi_step_rate / final_hit_at_3 / avg_steps / p95_latency_ms / avg_cost_cents / step_limit_rate / error_rate`，并记录 `env:{embedding,rerank,degradedCount}`。`EMBEDDING_API_KEY` 未配时的数字只算「关键词降级口径」，不得以「双路召回 / RRF / 精排」口径对外引用。
+5. **可复跑评测**：`server/data/eval/agent-golden.json` 15 条（单步检索 / 检索→详情 / 按标签列 / 直接答 / 模糊描述），`server/scripts/eval-agent.js`（`--stub` / `--limit N`）输出 `tool_selection_acc / multi_step_rate / final_hit_at_3 / avg_steps / p95_latency_ms / avg_cost_cents / step_limit_rate / error_rate`，并记录 `env:{embedding,rerank,degradedCount}`。`EMBEDDING_API_KEY` 未配时的数字只算「关键词降级口径」，不得以「双路召回 / RRF / 精排」口径对外引用。**（2026-12-30 更新：本条 `env.embedding` 口径与向量检索前提已被 `ADR-20261230-content-search-fts-tag.md` 取代，评测改记 `env:{mode,rerank,degradedCount}`；工具信封、步数上限、同源机制不变。）**
 6. **前端轨迹**：`/trial` 助手消息显示可折叠的 Agent 轨迹（SSE `tool_call` 增量出现、`tool_result` 回填耗时与条数、结束后不自动收起，用户点击后保持展开），历史消息由 `tool_trace` 回放。
 7. **仍冻结**：Multi-Agent / Supervisor、ChatBI、联网研究员、A2UI 整套、写操作工具、埋点监控。后续另开 ADR。
 8. **证据标准不变**：主张须链到本 ADR + 规范/测试边界/条例更新 + 自动化用例（`agent-tools-p0.test.js`、`chat-agent-p0.test.js`、`eval-agent-p0.test.js`、`agentTrace.spec.js`）。
@@ -42,5 +42,5 @@
 - [x] 更新 `3-测试边界/404home-deepseek-chat.md`、`4-测试条例/404home-deepseek-chat-cases.md`（TC-A05 改、TC-AT01~06、TC-E01~04、Traceability）
 - [x] 落地代码 + `shared/agent-tool-specs.json` + 测试四套
 - [x] 新增 `404home/docs/agent-tool-loop-技术说明.md`
-- [ ] 配置 `EMBEDDING_API_KEY` → `npm run reindex:tools` → `npm run eval:agent` 回填「双路召回」口径数字
+- [~~] ~~配置 `EMBEDDING_API_KEY` → `npm run reindex:tools` → `npm run eval:agent` 回填「双路召回」口径数字~~（作废：ADR-20261230 停用 embedding，改走 FTS5 + tag 并重跑 `eval:agent`）
 - [ ] 线上部署验收（`/trial` 真实 key 手测多步 + 轨迹）

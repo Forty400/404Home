@@ -28,7 +28,8 @@
 | 后台会话审计 | [404home-admin-chats.md](./404home-admin-chats.md) | admin-chats |
 | 全站客服（话术+转人工） | [404home-customer-service.md](./404home-customer-service.md) | canvas 20261024 |
 | 站内访问量 | [404home-site-analytics.md](./404home-site-analytics.md) | canvas 20261024 |
-| 工具智能检索 RAG+MCP | [404home-tool-rag-mcp.md](./404home-tool-rag-mcp.md) | canvas 20261105 |
+| 工具智能检索 RAG+MCP | [404home-tool-rag-mcp.md](./404home-tool-rag-mcp.md) | canvas 20261105（向量/RRF 部分已被 20261230 取代） |
+| 站内内容检索（切片+标签+FTS5） | [404home-content-search.md](./404home-content-search.md) | ADR-20261230（规范先行，待实现） |
 | 试用产品纲领 | [404home-deepseek-trial.md](./404home-deepseek-trial.md) | roadmap（draft） |
 
 > 审查底稿：`docs/spdd/analysis/20261125-harness-module-requirements.md`。  

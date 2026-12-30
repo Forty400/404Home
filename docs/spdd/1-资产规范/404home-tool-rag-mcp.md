@@ -1,6 +1,7 @@
 # 规范 · 工具智能检索（RAG + MCP）
 
-- Status: active
+- Status: partially superseded（2026-12-30）
+- Superseded by: `ADR-20261230-content-search-fts-tag.md` / `1-资产规范/404home-content-search.md`（向量化、双路召回、RRF、精排默认、`EMBEDDING_STUB` 条款均停用；三工具 schema 同源与 MCP 只读保留）
 - Related ADR: `docs/spdd/2-adr决策/ADR-20261105-tool-rag-mcp.md`
 - Related canvas: `docs/spdd/canvases/20261105-tool-rag-mcp.md`
 - Related tests: `3-测试边界/404home-tool-rag-mcp.md` · `4-测试条例/404home-tool-rag-mcp-cases.md`

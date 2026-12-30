@@ -1,7 +1,7 @@
 # 测试边界 · 工具智能检索（RAG + MCP）
 
-- Status: active
-- Related ADR: `docs/spdd/2-adr决策/ADR-20261105-tool-rag-mcp.md`
+- Status: partially superseded（2026-12-30；检索链路改见 `3-测试边界/404home-content-search.md`）
+- Related ADR: `docs/spdd/2-adr决策/ADR-20261105-tool-rag-mcp.md`（向量/RRF 条款已被 ADR-20261230 取代）
 - Related canvas: `docs/spdd/canvases/20261105-tool-rag-mcp.md`
 - Related 条例: `docs/spdd/4-测试条例/404home-tool-rag-mcp-cases.md`
 - Updated: 2026-11-05

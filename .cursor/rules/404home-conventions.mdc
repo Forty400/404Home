@@ -13,3 +13,4 @@ alwaysApply: false
 - Dev: `npm run serve` + `npm run server`；prod: Nginx → `dist` + pm2 `404home-api`
 - Secrets / SSH：只写 `404home/deploy.local.md`（gitignore）；开发阶段禁止自动改 SSH 密码
 - UI：亮色 DeepSeek 邻域蓝白 + 暗色 slate；经 CSS 变量与 `html[data-theme]`；禁止紫霓虹/强 glow 模板
+- 检索 / 索引 / Agent 工具：见根目录 `AGENTS.md`（§1/§2，唯一真源）与 `404home-content-search.mdc`（Cursor 镜像）——硬约束，优先于旧文档里的向量/RRF 表述

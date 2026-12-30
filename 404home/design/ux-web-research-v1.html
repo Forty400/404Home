@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>404Home AI 研究员（站内周报 + 联网研究员）· UX v1</title>
+<style>
+/* ============================================================
+   0. token —— 对齐 src/assets/main.css，不新造颜色
+   ============================================================ */
+:root {
+  --bg: #F5F7FB;
+  --bg-elevated: #FFFFFF;
+  --ink: #0F172A;
+  --ink-soft: #475569;
+  --line: #E5E7EB;
+  --accent: #4D6BFE;
+  --accent-soft: #EAEFFE;
+  --hot: #C2410C;
+  --sans: "IBM Plex Sans", "PingFang SC", "Microsoft YaHei", "Noto Sans SC", "Segoe UI", sans-serif;
+  --serif: "Fraunces", "Iowan Old Style", "Palatino Linotype", Georgia, "Songti SC", serif;
+  --mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --ok: #087443;
+  --ok-bg: #E8F5EE;
+  --warn-bg: #FFF8E8;
+  --warn-line: #F5E1B8;
+  --warn-ink: #8A5A0B;
+  --danger: #B42318;
+  --danger-bg: #FDECE8;
+  --mark: color-mix(in srgb, var(--accent) 18%, transparent);
+  --shadow: 0 22px 60px -28px rgba(15, 23, 42, 0.35);
+}
+html[data-theme="dark"] {
+  --bg: #0F1117;
+  --bg-elevated: #1A1D27;
+  --ink: #E8EAED;
+  --ink-soft: #9AA0A6;
+  --line: #2A2F3A;
+  --accent: #6B85FF;
+  --accent-soft: #1E2438;
+  --hot: #F97316;
+  --ok: #34D399;
+  --ok-bg: #16281F;
+  --warn-bg: #2A2416;
+  --warn-line: #4A3F1F;
+  --warn-ink: #F2C46B;
+  --danger: #F87171;
+  --danger-bg: #2E1A1A;
+  --mark: color-mix(in srgb, var(--accent) 30%, transparent);
+  --shadow: 0 22px 60px -28px rgba(0, 0, 0, 0.7);
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: var(--sans);
+  color: var(--ink);
+  background-color: var(--bg);
+  background-image: radial-gradient(color-mix(in srgb, var(--ink) 7%, transparent) 1px, transparent 1px);
+  background-size: 26px 26px;
+  font-size: 14px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+code { font-family: var(--mono); font-size: 12px; background: color-mix(in srgb, var(--ink) 6%, var(--bg-elevated)); padding: 1px 6px; border-radius: 5px; color: var(--ink-soft); }
+.doc { max-width: 1300px; margin: 0 auto; padding: 44px 28px 90px; }
+.doc-hd { margin-bottom: 26px; }
+.doc-kicker { font-family: var(--serif); font-size: 11.5px; letter-spacing: 0.2em; color: var(--accent); font-weight: 700; }
+.doc-hd h1 { margin: 10px 0 12px; font-size: 33px; line-height: 1.25; letter-spacing: -0.02em; font-weight: 750; }
+.doc-sub { margin: 0; max-width: 880px; color: var(--ink-soft); font-size: 14px; line-height: 1.85; }
+.doc-sub b { color: var(--ink); }
+.toolbar { display: flex; align-items: center; gap: 10px; margin-top: 16px; }
+.theme-btn { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--bg-elevated); color: var(--ink-soft); font: 12px var(--sans); cursor: pointer; }
+.theme-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+.sec { margin-top: 46px; }
+.sec-hd { display: flex; align-items: baseline; gap: 12px; margin-bottom: 14px; }
+.sec-hd .num { font-family: var(--serif); font-size: 13px; color: var(--accent); font-weight: 700; letter-spacing: 0.08em; }
+.sec-hd h2 { margin: 0; font-size: 21px; letter-spacing: -0.01em; }
+.sec-hd .hint { margin-left: auto; font-size: 12px; color: var(--ink-soft); }
+.sec > p.lead { margin: 0 0 14px; color: var(--ink-soft); max-width: 900px; line-height: 1.8; }
+
+.tbl-wrap { overflow-x: auto; border-radius: 14px; }
+.tbl { width: 100%; border-collapse: collapse; background: var(--bg-elevated); border-radius: 14px; overflow: hidden; border: 1px solid var(--line); font-size: 13px; }
+.tbl th { text-align: left; font-size: 11.5px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-soft); font-weight: 700; padding: 11px 14px; background: color-mix(in srgb, var(--ink) 3%, var(--bg-elevated)); border-bottom: 1px solid var(--line); white-space: nowrap; }
+.tbl td { padding: 12px 14px; border-bottom: 1px solid var(--line); vertical-align: top; color: var(--ink-soft); line-height: 1.7; }
+.tbl tr:last-child td { border-bottom: 0; }
+.tbl td b, .tbl td strong { color: var(--ink); }
+.tbl td:first-child { color: var(--ink); font-weight: 600; }
+
+.flag { display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 6px; margin-right: 6px; }
+.flag.fix { background: var(--danger-bg); color: var(--danger); }
+.flag.new { background: var(--accent-soft); color: var(--accent); }
+.flag.ok { background: var(--ok-bg); color: var(--ok); }
+.pill { display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; }
+.pill.p0 { background: var(--danger-bg); color: var(--danger); }
+.pill.p1 { background: var(--warn-bg); color: var(--warn-ink); }
+.pill.p2 { background: color-mix(in srgb, var(--ink) 7%, transparent); color: var(--ink-soft); }
+.pill.fixed { background: var(--ok-bg); color: var(--ok); }
+
+/* 浏览器壳 */
+.frame { background: var(--bg-elevated); border-radius: 18px; box-shadow: var(--shadow), 0 0 0 1px var(--line); overflow: hidden; }
+.frame-bar { display: flex; align-items: center; gap: 10px; padding: 10px 14px; background: color-mix(in srgb, var(--ink) 4%, var(--bg-elevated)); border-bottom: 1px solid var(--line); }
+.dots { display: flex; gap: 6px; }
+.dots i { width: 10px; height: 10px; border-radius: 50%; background: color-mix(in srgb, var(--ink) 15%, transparent); }
+.url { flex: 1; max-width: 480px; font: 12px var(--mono); color: var(--ink-soft); background: var(--bg-elevated); border: 1px solid var(--line); border-radius: 8px; padding: 4px 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.url b { color: var(--ink); font-weight: 600; }
+.frame-note { font-size: 11.5px; color: var(--ink-soft); margin-left: auto; white-space: nowrap; }
+
+/* 站点 header */
+.site-hd { display: flex; align-items: center; gap: 18px; padding: 12px 22px; border-bottom: 1px solid var(--line); background: var(--bg-elevated); }
+.brand { font-weight: 800; font-size: 15px; letter-spacing: -0.01em; }
+.brand em { font-style: normal; color: var(--accent); }
+.site-nav { display: flex; gap: 15px; font-size: 12.5px; color: var(--ink-soft); flex-wrap: wrap; }
+.site-nav .on { color: var(--accent); font-weight: 700; }
+.site-right { margin-left: auto; display: flex; gap: 8px; align-items: center; font-size: 12px; color: var(--ink-soft); }
+.site-right .chip { border: 1px solid var(--line); border-radius: 999px; padding: 4px 10px; }
+
+/* 通用按钮/胶囊 */
+.btn { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg-elevated); color: var(--ink); font: 13px var(--sans); font-weight: 600; cursor: pointer; white-space: nowrap; }
+.btn:hover { border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.btn.primary:hover { filter: brightness(1.05); }
+.btn.ghost { border-style: dashed; color: var(--ink-soft); font-weight: 500; }
+.btn.sm { height: 30px; padding: 0 10px; font-size: 12px; border-radius: 8px; }
+.btn.disabled { opacity: 0.45; cursor: not-allowed; }
+.chip { display: inline-flex; align-items: center; gap: 5px; padding: 5px 11px; border-radius: 999px; border: 1px solid var(--line); background: var(--bg-elevated); font: 12px var(--sans); color: var(--ink-soft); cursor: pointer; white-space: nowrap; }
+.chip:hover { border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); }
+.chip.on { background: var(--accent-soft); border-color: color-mix(in srgb, var(--accent) 45%, transparent); color: var(--accent); font-weight: 600; }
+.chip.ghost { border-style: dashed; }
+
+/* 研究页布局 */
+.rp { display: grid; grid-template-columns: 232px minmax(0, 1fr); gap: 16px; padding: 20px 22px 26px; }
+.rp-head { grid-column: 1 / -1; display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.rp-head h1 { margin: 0; font-size: 22px; letter-spacing: -0.01em; }
+.rp-head p { margin: 4px 0 0; font-size: 12.5px; color: var(--ink-soft); }
+.balance { display: inline-flex; align-items: baseline; gap: 6px; padding: 7px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--bg-elevated); font-size: 12px; color: var(--ink-soft); }
+.balance strong { color: var(--ink); font-size: 14px; }
+.side { border: 1px solid var(--line); border-radius: 14px; background: var(--bg-elevated); padding: 12px; align-self: start; display: grid; gap: 10px; }
+.side .new { width: 100%; justify-content: center; }
+.side .lbl { font-size: 11px; letter-spacing: 0.08em; color: var(--ink-soft); text-transform: uppercase; margin: 4px 0 0; }
+.hist { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.hist li { padding: 8px 9px; border-radius: 9px; border: 1px solid transparent; display: grid; gap: 3px; }
+.hist li.on { background: var(--accent-soft); border-color: color-mix(in srgb, var(--accent) 30%, transparent); }
+.hist b { font-size: 12.5px; font-weight: 600; line-height: 1.45; color: var(--ink); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.hist span { font-size: 11px; color: var(--ink-soft); display: flex; gap: 6px; align-items: center; }
+.sk { font-size: 10.5px; padding: 1px 6px; border-radius: 5px; background: color-mix(in srgb, var(--ink) 7%, transparent); color: var(--ink-soft); }
+
+.main { border: 1px solid var(--line); border-radius: 14px; background: var(--bg-elevated); padding: 20px 22px 22px; min-width: 0; }
+.compose h2 { margin: 0 0 4px; font-size: 17px; }
+.compose .sub { margin: 0 0 14px; font-size: 12.5px; color: var(--ink-soft); }
+.skill-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+.skill-tab { display: inline-flex; align-items: center; gap: 6px; padding: 7px 13px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg-elevated); font: 12.5px var(--sans); font-weight: 600; color: var(--ink-soft); cursor: pointer; }
+.skill-tab.on { background: var(--accent-soft); border-color: color-mix(in srgb, var(--accent) 45%, transparent); color: var(--accent); }
+.presets { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; align-items: center; font-size: 12px; color: var(--ink-soft); }
+textarea.q { width: 100%; min-height: 96px; resize: vertical; border: 1.5px solid color-mix(in srgb, var(--ink) 14%, transparent); border-radius: 12px; padding: 12px 14px; font: 14px/1.7 var(--sans); color: var(--ink); background: var(--bg-elevated); outline: none; }
+textarea.q:focus { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 16%, transparent); }
+.compose-foot { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+.seg { display: inline-flex; padding: 3px; border-radius: 11px; background: color-mix(in srgb, var(--ink) 5%, var(--bg-elevated)); gap: 2px; }
+.seg button { border: 0; background: none; font: 12px var(--sans); font-weight: 600; color: var(--ink-soft); padding: 6px 11px; border-radius: 9px; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+.seg button.on { background: var(--bg-elevated); color: var(--accent); box-shadow: 0 1px 3px rgba(15, 23, 42, 0.12); }
+.seg button:disabled { opacity: 0.45; cursor: not-allowed; }
+.compose-foot .go { margin-left: auto; }
+.fine { margin: 10px 0 0; font-size: 11.5px; color: var(--ink-soft); }
+
+/* 生成中 */
+.run-head { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 12px; }
+.run-head h2 { margin: 0; font-size: 17px; line-height: 1.45; }
+.run-head .q { color: var(--ink-soft); font-weight: 500; font-size: 13px; margin-top: 2px; }
+.status { display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px; font-weight: 700; padding: 3px 9px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); white-space: nowrap; }
+.status.done { background: var(--ok-bg); color: var(--ok); }
+.status.stop { background: var(--warn-bg); color: var(--warn-ink); }
+.dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.trace { border: 1px solid var(--line); border-radius: 12px; background: color-mix(in srgb, var(--ink) 2.5%, var(--bg-elevated)); margin-bottom: 14px; }
+.trace-hd { display: flex; align-items: center; gap: 8px; width: 100%; padding: 9px 12px; border: 0; background: none; font: 12.5px var(--sans); color: var(--ink); cursor: pointer; text-align: left; }
+.trace-hd .caret { margin-left: auto; color: var(--ink-soft); }
+.trace-list { list-style: none; margin: 0; padding: 0 12px 10px; display: grid; gap: 6px; }
+.trace-step { display: grid; grid-template-columns: 22px auto minmax(0, 1fr) auto; gap: 8px; align-items: baseline; font-size: 12px; color: var(--ink-soft); }
+.trace-step .i { width: 18px; height: 18px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); font-size: 10.5px; font-weight: 700; display: grid; place-items: center; }
+.trace-step .n { font-family: var(--mono); color: var(--ink); font-size: 11.5px; }
+.trace-step .a { color: var(--ink-soft); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.trace-step .r { color: var(--ink-soft); font-size: 11.5px; white-space: nowrap; }
+.trace-step.running .i { background: var(--accent); color: #fff; }
+.trace-step.fail .i { background: var(--danger-bg); color: var(--danger); }
+
+/* 报告 */
+.rep-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 12px; color: var(--ink-soft); margin: 0 0 14px; }
+.rep-meta .sep { opacity: 0.5; }
+.actions { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+.actions .push { margin-left: auto; }
+.md h2 { margin: 22px 0 8px; font-size: 17px; letter-spacing: -0.01em; }
+.md h2:first-child { margin-top: 0; }
+.md h3 { margin: 16px 0 6px; font-size: 14.5px; }
+.md p { margin: 0 0 10px; font-size: 13.5px; line-height: 1.9; color: var(--ink-soft); }
+.md ul, .md ol { margin: 0 0 12px; padding-left: 20px; font-size: 13.5px; line-height: 1.9; color: var(--ink-soft); }
+.md li b { color: var(--ink); }
+.md .cite { font-size: 11px; color: var(--accent); font-weight: 700; vertical-align: super; }
+.srcs { margin-top: 20px; border-top: 1px solid var(--line); padding-top: 14px; }
+.srcs h3 { margin: 0 0 10px; font-size: 13px; letter-spacing: 0.04em; }
+.srcs ol { margin: 0; padding-left: 20px; display: grid; gap: 7px; }
+.srcs li { font-size: 12.5px; color: var(--ink-soft); line-height: 1.6; }
+.srcs a { color: var(--accent); text-decoration: none; }
+.srcs .u { font-family: var(--mono); font-size: 11px; color: var(--ink-soft); margin-left: 6px; word-break: break-all; }
+.srcs .k { font-size: 10.5px; padding: 1px 6px; border-radius: 5px; margin-right: 6px; }
+.srcs .k.web { background: var(--accent-soft); color: var(--accent); }
+.srcs .k.site { background: color-mix(in srgb, var(--ink) 7%, transparent); color: var(--ink-soft); }
+.notice { display: flex; gap: 8px; align-items: center; padding: 9px 12px; border-radius: 10px; background: var(--warn-bg); border: 1px solid var(--warn-line); color: var(--warn-ink); font-size: 12.5px; margin-bottom: 12px; }
+.notice.info { background: var(--accent-soft); border-color: color-mix(in srgb, var(--accent) 30%, transparent); color: var(--accent); }
+.notice.err { background: var(--danger-bg); border-color: color-mix(in srgb, var(--danger) 30%, transparent); color: var(--danger); }
+
+/* 未登录 preview */
+.preview { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 26px; padding: 26px 24px; align-items: start; }
+.preview h2 { margin: 0 0 8px; font-size: 19px; }
+.preview p { margin: 0 0 10px; font-size: 13px; color: var(--ink-soft); line-height: 1.8; }
+.preview ul { margin: 0 0 14px; padding-left: 18px; font-size: 12.5px; color: var(--ink-soft); line-height: 1.9; }
+.demo-rep { border: 1px solid var(--line); border-radius: 14px; padding: 16px; background: color-mix(in srgb, var(--ink) 2.5%, var(--bg-elevated)); }
+.demo-rep h4 { margin: 0 0 8px; font-size: 13.5px; }
+.demo-rep p { font-size: 12px; margin: 0 0 8px; }
+.demo-rep .ln { height: 8px; border-radius: 4px; background: color-mix(in srgb, var(--ink) 8%, transparent); margin: 7px 0; }
+.demo-rep .ln.w70 { width: 70%; }
+.demo-rep .ln.w45 { width: 45%; }
+.demo-rep .tiny { font-size: 11px; color: var(--ink-soft); }
+
+/* 手机 */
+.phones { display: flex; gap: 26px; flex-wrap: wrap; }
+.phone { width: 390px; border-radius: 30px; border: 6px solid var(--ink); background: var(--bg); overflow: hidden; box-shadow: var(--shadow); }
+.phone-hd { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-bottom: 1px solid var(--line); background: var(--bg-elevated); font-size: 13px; font-weight: 700; }
+.phone-hd .brand { font-size: 13.5px; }
+.phone-hd .menu { margin-left: auto; font-size: 12px; color: var(--ink-soft); font-weight: 500; }
+.phone-body { padding: 14px; display: grid; gap: 10px; }
+.phone .skill-tabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+.phone .skill-tabs::-webkit-scrollbar { display: none; }
+.phone .presets { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+.phone .presets::-webkit-scrollbar { display: none; }
+.phone .presets .chip { flex: 0 0 auto; }
+.phone textarea.q { min-height: 78px; font-size: 13px; }
+.phone .compose-foot .go { width: 100%; margin-left: 0; justify-content: center; }
+.phone .seg { width: 100%; }
+.phone .seg button { flex: 1; justify-content: center; }
+.phone .actions .btn { height: 30px; padding: 0 9px; font-size: 11.5px; }
+.phone .actions .push { margin-left: 0; }
+.phone .md p, .phone .md li { font-size: 12.5px; }
+
+.states { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.state { background: var(--bg-elevated); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+.state-hd { display: flex; align-items: center; gap: 8px; padding: 9px 14px; border-bottom: 1px solid var(--line); background: color-mix(in srgb, var(--ink) 3%, var(--bg-elevated)); font-size: 12px; color: var(--ink-soft); }
+.state-hd b { color: var(--ink); }
+.state-body { padding: 14px; display: grid; gap: 8px; }
+
+.foot { margin-top: 52px; padding-top: 14px; border-top: 1px solid var(--line); display: flex; justify-content: space-between; gap: 12px; font-size: 12px; color: var(--ink-soft); flex-wrap: wrap; }
+
+@media (max-width: 1000px) {
+  .tbl { min-width: 780px; }
+  .rp { grid-template-columns: 1fr; }
+  .side { order: 2; }
+  .preview, .states { grid-template-columns: 1fr; }
+  .doc { padding: 28px 16px 60px; }
+  .phone { width: 100%; max-width: 390px; }
+}
+</style>
+</head>
+<body>
+<div class="doc">
+
+  <header class="doc-hd">
+    <div class="doc-kicker">404HOME · UX PROPOSAL · 2026.12 · V1</div>
+    <h1>AI 研究员：站内周报 + 联网研究员，合并成一个入口</h1>
+    <p class="doc-sub">
+      顶部导航新开「AI 研究员」（排在 DeepSeek 试用之后）→ <code>/research</code>。用户输入主题或点 skill tab 的预设提示词，选检索来源
+      （<b>站内 / 联网 / 混合</b>），研究员用 3 个只读工具（<code>search_site</code> / <code>web_search</code> / <code>fetch_page</code>）检索，
+      产出<b>在线报告</b>（Markdown 渲染 + 来源区 + 折叠过程轨迹），可导出 <b>Markdown / Word(.doc) / 打印 PDF</b>。
+      本稿对齐 <code>ADR-20261230-web-research-report</code> 与规范 <code>404home-web-research</code>，未改代码。
+    </p>
+    <div class="toolbar">
+      <button class="theme-btn" type="button" id="themeBtn">切换亮 / 暗主题</button>
+      <span style="font-size:12px;color:var(--ink-soft)">mock 全部走 var(--bg / --ink / --accent …)，不新造色值</span>
+    </div>
+  </header>
+
+  <!-- ============ 00 入口 ============ -->
+  <section class="sec" id="entry">
+    <div class="sec-hd"><span class="num">00</span><h2>入口：顶部导航加一项</h2><span class="hint">不改其余导航</span></div>
+    <div class="frame">
+      <div class="frame-bar">
+        <div class="dots"><i></i><i></i><i></i></div>
+        <div class="url">forty40.online<b>/research</b></div>
+        <div class="frame-note">桌面 1280 · 与 AppHeader 一致</div>
+      </div>
+      <div class="site-hd">
+        <span class="brand">404<em>Home</em></span>
+        <nav class="site-nav">
+          <span>首页</span><span>DeepSeek 试用</span><span class="on">AI 研究员</span><span>站内搜索</span><span>AI 资讯</span><span>教程资源</span><span>关于</span>
+        </nav>
+        <div class="site-right"><span class="chip">登录</span><span class="chip">注册</span></div>
+      </div>
+      <div style="padding:18px 22px 22px">
+        <table class="tbl">
+          <thead><tr><th style="width:180px">项</th><th>定稿</th></tr></thead>
+          <tbody>
+            <tr><td>导航文案</td><td>AI 研究员（不放「周报」「联网」字样，避免和站内 AI 资讯混淆）</td></tr>
+            <tr><td>位置</td><td>紧跟「DeepSeek 试用」之后：对话（试用）→ 报告（研究员）两个 Agent 入口相邻</td></tr>
+            <tr><td>路由 / 标题</td><td><code>/research</code>，<code>meta.title = 'AI 研究员'</code>；页面 h1「AI 研究员」</td></tr>
+            <tr><td>与原规划的映射</td><td>原「站内 AI 周报（P3）」= skill <code>weekly</code> + 站内模式；原「联网研究员（P4）」= <code>brief/compare/select/free</code> + 联网/混合模式；不再各建一套</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 01 空态 ============ -->
+  <section class="sec" id="empty">
+    <div class="sec-hd"><span class="num">01</span><h2>桌面 · 空态：skill tab + 预设提示词 + 来源切换</h2><span class="hint">已登录首次进入</span></div>
+    <div class="frame">
+      <div class="frame-bar">
+        <div class="dots"><i></i><i></i><i></i></div>
+        <div class="url">forty40.online<b>/research</b></div>
+        <div class="frame-note">桌面 1280 · 空态</div>
+      </div>
+      <div class="site-hd">
+        <span class="brand">404<em>Home</em></span>
+        <nav class="site-nav"><span>首页</span><span>DeepSeek 试用</span><span class="on">AI 研究员</span><span>站内搜索</span><span>AI 资讯</span><span>教程资源</span><span>关于</span></nav>
+        <div class="site-right"><span class="chip">demo@forty40.online</span></div>
+      </div>
+      <div class="rp">
+        <div class="rp-head">
+          <div>
+            <h1>AI 研究员</h1>
+            <p>输入主题或选一个套路，研究员检索站内 / 联网资料，产出一份带来源的报告。</p>
+          </div>
+          <div class="balance"><span>余额</span><strong>¥2.86</strong><span>/ ¥3.00</span></div>
+        </div>
+
+        <aside class="side">
+          <button class="btn primary new" type="button">＋ 新研究</button>
+          <p class="lbl">历史报告</p>
+          <ul class="hist">
+            <li class="on"><b>2026 年第 52 周 AI 行业周报</b><span><span class="sk">AI 周报</span>12-30 18:20</span></li>
+            <li><b>DeepSeek 12 月新版本性能怎么样</b><span><span class="sk">产品速览</span>12-29 21:05</span></li>
+            <li><b>Cursor 和 Trae 对比</b><span><span class="sk">竞品对比</span>12-28 10:42</span></li>
+          </ul>
+        </aside>
+
+        <section class="main compose">
+          <h2>想研究什么？</h2>
+          <p class="sub">先选套路（决定报告结构），再写主题；也可以直接点下面的预设提示词。</p>
+          <div class="skill-tabs" role="tablist" aria-label="研究套路">
+            <button class="skill-tab on" type="button">▤ AI 周报</button>
+            <button class="skill-tab" type="button">◆ 产品速览</button>
+            <button class="skill-tab" type="button">⇄ 竞品对比</button>
+            <button class="skill-tab" type="button">✓ 工具选型</button>
+            <button class="skill-tab" type="button">✦ 自由研究</button>
+          </div>
+          <div class="presets">
+            <span>试试</span>
+            <button class="chip" type="button">帮我看下最近 AI 行业有什么新闻</button>
+            <button class="chip" type="button">这周 AI 圈最重要的 5 件事</button>
+            <button class="chip" type="button">最近一周有哪些新模型发布</button>
+          </div>
+          <textarea class="q" placeholder="例如：帮我看下最近 AI 行业有什么新闻" aria-label="研究主题">帮我看下最近 AI 行业有什么新闻</textarea>
+          <div class="compose-foot">
+            <span style="font-size:12px;color:var(--ink-soft)">检索来源</span>
+            <div class="seg" role="group" aria-label="检索来源">
+              <button class="on" type="button">站内</button>
+              <button type="button" disabled title="未配置搜索服务">联网 🔒</button>
+              <button type="button" disabled title="未配置搜索服务">混合 🔒</button>
+            </div>
+            <button class="btn primary go" type="button">开始研究 →</button>
+          </div>
+          <p class="fine">单次最多 8 步 · 联网模式最多 4 次搜索 + 4 次抓取 · 报告仅本人可见 · 未配搜索 key 时只能站内检索</p>
+        </section>
+      </div>
+    </div>
+    <p class="lead" style="margin-top:12px">
+      要点：① skill tab 切换只换预设提示词与报告结构，不换工具权限；② 预设 chips 点击即填入 textarea（不直接提交，允许改）；
+      ③ 来源分段控件：未配 <code>TAVILY_API_KEY</code> 时「联网 / 混合」禁用并带 tooltip「未配置搜索服务」；
+      ④ 历史报告侧栏复用 Trial 侧栏样式，点开即看报告，删除用右侧 ×（hover 出现）。
+    </p>
+  </section>
+
+  <!-- ============ 02 生成中 ============ -->
+  <section class="sec" id="running">
+    <div class="sec-hd"><span class="num">02</span><h2>桌面 · 生成中：过程折叠 + 流式正文 + 停止</h2><span class="hint">SSE 事件驱动</span></div>
+    <div class="frame">
+      <div class="frame-bar">
+        <div class="dots"><i></i><i></i><i></i></div>
+        <div class="url">forty40.online<b>/research?run=128</b></div>
+        <div class="frame-note">桌面 1280 · 研究中</div>
+      </div>
+      <div class="site-hd">
+        <span class="brand">404<em>Home</em></span>
+        <nav class="site-nav"><span>首页</span><span>DeepSeek 试用</span><span class="on">AI 研究员</span><span>站内搜索</span><span>AI 资讯</span><span>教程资源</span><span>关于</span></nav>
+        <div class="site-right"><span class="chip">demo@forty40.online</span></div>
+      </div>
+      <div class="rp">
+        <aside class="side">
+          <button class="btn primary new" type="button">＋ 新研究</button>
+          <p class="lbl">历史报告</p>
+          <ul class="hist">
+            <li class="on"><b>帮我看下最近 AI 行业有什么新闻</b><span><span class="sk">AI 周报</span>研究中…</span></li>
+            <li><b>2026 年第 52 周 AI 行业周报</b><span><span class="sk">AI 周报</span>12-30 18:20</span></li>
+          </ul>
+        </aside>
+        <section class="main">
+          <div class="run-head">
+            <div>
+              <h2>帮我看下最近 AI 行业有什么新闻</h2>
+              <div class="q">AI 周报 · 站内检索 · 已用 3 步</div>
+            </div>
+            <span class="status"><span class="dot"></span>研究中…</span>
+            <button class="btn sm" type="button" style="margin-left:auto">停止生成</button>
+          </div>
+          <div class="trace">
+            <button class="trace-hd" type="button"><span class="dot" style="color:var(--accent)"></span><span>研究过程 · 3 步</span><span class="caret">▾</span></button>
+            <ol class="trace-list">
+              <li class="trace-step"><span class="i">1</span><span class="n">search_site</span><span class="a">"AI 新闻" type=post limit=8</span><span class="r">8 条 · 42ms</span></li>
+              <li class="trace-step"><span class="i">2</span><span class="n">search_site</span><span class="a">"新模型 发布" type=all</span><span class="r">5 条 · 38ms</span></li>
+              <li class="trace-step running"><span class="i">3</span><span class="n">…</span><span class="a">正在整理</span><span class="r">0.8s</span></li>
+            </ol>
+          </div>
+          <div class="md">
+            <h2>2026 年第 52 周 AI 行业周报</h2>
+            <p>本周站内共收录 6 条 AI 资讯、2 篇教程，重点集中在模型版本更新与 Agent 工具链……<span style="opacity:.35">▍</span></p>
+          </div>
+          <p class="fine">生成完成后可导出 Markdown / Word / 打印 PDF；中途停止会保留已生成内容。</p>
+        </section>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 03 报告完成 ============ -->
+  <section class="sec" id="report">
+    <div class="sec-hd"><span class="num">03</span><h2>桌面 · 报告完成：正文 + 来源 + 导出</h2><span class="hint">默认折叠过程</span></div>
+    <div class="frame">
+      <div class="frame-bar">
+        <div class="dots"><i></i><i></i><i></i></div>
+        <div class="url">forty40.online<b>/research/reports/128</b></div>
+        <div class="frame-note">桌面 1280 · 报告页</div>
+      </div>
+      <div class="site-hd">
+        <span class="brand">404<em>Home</em></span>
+        <nav class="site-nav"><span>首页</span><span>DeepSeek 试用</span><span class="on">AI 研究员</span><span>站内搜索</span><span>AI 资讯</span><span>教程资源</span><span>关于</span></nav>
+        <div class="site-right"><span class="chip">demo@forty40.online</span></div>
+      </div>
+      <div class="rp">
+        <aside class="side">
+          <button class="btn primary new" type="button">＋ 新研究</button>
+          <p class="lbl">历史报告</p>
+          <ul class="hist">
+            <li class="on"><b>帮我看下最近 AI 行业有什么新闻</b><span><span class="sk">AI 周报</span>12-30 18:42</span></li>
+            <li><b>DeepSeek 12 月新版本性能怎么样</b><span><span class="sk">产品速览</span>12-29 21:05</span></li>
+            <li><b>Cursor 和 Trae 对比</b><span><span class="sk">竞品对比</span>12-28 10:42</span></li>
+          </ul>
+        </aside>
+        <section class="main">
+          <div class="run-head">
+            <div>
+              <h2>2026 年第 52 周 AI 行业周报</h2>
+              <div class="q">帮我看下最近 AI 行业有什么新闻</div>
+            </div>
+            <span class="status done"><span class="dot"></span>已完成</span>
+          </div>
+          <div class="rep-meta">
+            <span>AI 周报</span><span class="sep">·</span><span>站内检索</span><span class="sep">·</span><span>4 步</span><span class="sep">·</span><span>28.6s</span><span class="sep">·</span><span>约 ¥0.12</span><span class="sep">·</span><span>2026-12-30 18:42</span>
+          </div>
+          <div class="actions">
+            <button class="btn sm" type="button">导出 Markdown</button>
+            <button class="btn sm" type="button">导出 Word</button>
+            <button class="btn sm" type="button">打印 / PDF</button>
+            <button class="btn sm push" type="button">↻ 重新研究</button>
+          </div>
+
+          <div class="md">
+            <h2>摘要</h2>
+            <p>本周 AI 行业的主线是模型版本迭代与 Agent 工具链落地：多家厂商发布新版本，站内资讯集中报道了 3 个方向——推理成本、长上下文与多模态<span class="cite">[1]</span>。</p>
+            <h2>关键动态</h2>
+            <ol>
+              <li><b>模型版本</b>：DeepSeek 12 月新版本在推理与代码任务上继续提升，站内教程给出了实测对比<span class="cite">[2]</span>。</li>
+              <li><b>Agent 工具链</b>：MCP 生态继续扩展，站内两篇教程从 0 讲了 MCP 服务端实现<span class="cite">[3]</span>。</li>
+              <li><b>行业资讯</b>：本周新增 6 条资讯，2 篇教程，1 款工具入库<span class="cite">[1]</span>。</li>
+            </ol>
+            <h2>影响</h2>
+            <p>对个人开发者而言，工具调用与检索增强仍是低成本落地的方向；对企业团队，重点转向权限、审计与成本控制。</p>
+            <h2>结论</h2>
+            <p>建议持续关注模型版本更新与 Agent 工具协议；站内已收录相关教程，可按需查阅。</p>
+          </div>
+
+          <div class="srcs">
+            <h3>来源</h3>
+            <ol>
+              <li><span class="k site">站内</span><a href="#">2026 年第 52 周 AI 资讯汇总</a><span class="u">/news/12</span></li>
+              <li><span class="k site">站内</span><a href="#">DeepSeek 12 月新版本实测</a><span class="u">/tutorials/71</span></li>
+              <li><span class="k site">站内</span><a href="#">如何输出一个自己的 MCP</a><span class="u">/tutorials/70</span></li>
+            </ol>
+          </div>
+
+          <div class="trace" style="margin-top:16px">
+            <button class="trace-hd" type="button"><span class="dot" style="color:var(--ok)"></span><span>查看研究过程 · 4 步</span><span class="caret">▸</span></button>
+          </div>
+        </section>
+      </div>
+    </div>
+    <p class="lead" style="margin-top:12px">
+      要点：① 标题取报告首行 <code># 标题</code>（无则 query 前 40 字）；② 来源区<b>只渲染后端抽取的 <code>sources_json</code></b>（来自 tool_trace，按 url 去重，≤20 条），不由模型编写；
+      ③ 正文引用 <code>[1][2]</code> 是普通文本，前端不解析链接；④ 导出三个按钮：md / doc 走 <code>/api/research/reports/:id/export?format=</code>，PDF 走 <code>window.print()</code>；
+      ⑤ 「重新研究」= 用同一 query + skill + mode 新起一次 run。
+    </p>
+  </section>
+
+  <!-- ============ 04 来源与 skill ============ -->
+  <section class="sec" id="modes">
+    <div class="sec-hd"><span class="num">04</span><h2>三种检索来源 × 五个内置 skill</h2><span class="hint">skill 不改工具权限</span></div>
+    <div class="tbl-wrap"><table class="tbl">
+      <thead><tr><th style="width:110px">来源</th><th style="width:250px">工具子集</th><th>说明 / 前提</th><th style="width:190px">每次 run 上限</th></tr></thead>
+      <tbody>
+        <tr><td>站内 <code>site</code>（默认）</td><td><code>search_site</code> <code>search_tools</code> <code>get_tool_detail</code> <code>list_tools_by_tag</code></td><td>零外部依赖、零额外费用；只搜站内文章与工具库；<b>没配任何 key 也能用</b></td><td>受 8 步总预算约束</td></tr>
+        <tr><td>联网 <code>web</code></td><td><code>search_site</code> <code>web_search</code> <code>fetch_page</code></td><td>需 <code>WEB_SEARCH_PROVIDER=tavily</code> + <code>TAVILY_API_KEY</code>；未配置时前端禁用、后端降级 site</td><td>4 次搜索 + 4 次抓取</td></tr>
+        <tr><td>混合 <code>mixed</code></td><td>以上并集</td><td>站内打底 + 联网补充；同样需要搜索 key</td><td>同上</td></tr>
+      </tbody>
+    </table></div>
+    <div class="tbl-wrap" style="margin-top:14px"><table class="tbl">
+      <thead><tr><th style="width:120px">skill</th><th style="width:120px">名称</th><th>预设提示词（tab 下 chips）</th><th style="width:230px">报告结构（outline）</th></tr></thead>
+      <tbody>
+        <tr><td><code>weekly</code></td><td>AI 周报</td><td>帮我看下最近 AI 行业有什么新闻 / 这周 AI 圈最重要的 5 件事 / 最近一周有哪些新模型发布</td><td>摘要 / 关键动态 / 影响 / 结论</td></tr>
+        <tr><td><code>brief</code></td><td>产品速览</td><td>DeepSeek 12 月新版本性能怎么样 / GPT-5.2 有什么新能力 / Kimi 最新版本更新了什么</td><td>一句话结论 / 新能力 / 价格与限制 / 适合谁</td></tr>
+        <tr><td><code>compare</code></td><td>竞品对比</td><td>Cursor 和 Trae 对比 / DeepSeek 和通义千问哪个适合写代码</td><td>对比表 / 各自优势 / 选型建议</td></tr>
+        <tr><td><code>select</code></td><td>工具选型</td><td>团队做知识库选什么 AI 工具 / 免费好用的 AI 视频工具推荐</td><td>需求理解 / 候选工具 / 推荐与理由</td></tr>
+        <tr><td><code>free</code></td><td>自由研究</td><td>自定义主题，研究员自动拆解检索</td><td>摘要 / 关键信息 / 分析 / 结论</td></tr>
+      </tbody>
+    </table></div>
+    <p class="lead" style="margin-top:12px">skill 定义在 <code>server/config/research-skills.js</code>，由 <code>GET /api/research/meta</code> 下发（前端不写死文案）；未知 skill 回落 <code>free</code>。</p>
+  </section>
+
+  <!-- ============ 05 未登录 preview ============ -->
+  <section class="sec" id="preview">
+    <div class="sec-hd"><span class="num">05</span><h2>未登录 · 预览卡（与 DeepSeek 试用一致）</h2><span class="hint">不调用模型</span></div>
+    <div class="frame">
+      <div class="frame-bar">
+        <div class="dots"><i></i><i></i><i></i></div>
+        <div class="url">forty40.online<b>/research</b></div>
+        <div class="frame-note">桌面 1280 · 未登录</div>
+      </div>
+      <div class="site-hd">
+        <span class="brand">404<em>Home</em></span>
+        <nav class="site-nav"><span>首页</span><span>DeepSeek 试用</span><span class="on">AI 研究员</span><span>站内搜索</span><span>AI 资讯</span><span>教程资源</span><span>关于</span></nav>
+        <div class="site-right"><span class="chip">登录</span><span class="chip">注册</span></div>
+      </div>
+      <div class="preview">
+        <div>
+          <h2>先看一份示例报告，再登录试用</h2>
+          <p>AI 研究员按你选的套路检索站内文章与工具库（可选联网），生成一份带来源的 Markdown 报告，可导出 Markdown / Word / 打印 PDF。</p>
+          <ul>
+            <li>未登录不会调用模型，右侧仅为示例报告</li>
+            <li>登录后可用站内检索；联网模式需站点配置搜索服务</li>
+            <li>按用量从钱包余额扣费，单次约几分钱；每日有次数上限</li>
+          </ul>
+          <div style="display:flex;gap:10px;flex-wrap:wrap">
+            <button class="btn primary" type="button">登录后试用</button>
+            <button class="btn" type="button">注册</button>
+          </div>
+        </div>
+        <div class="demo-rep" aria-hidden="true">
+          <h4>2026 年第 52 周 AI 行业周报 <span class="sk">AI 周报</span></h4>
+          <p class="tiny">示例 · 不扣费</p>
+          <div class="ln"></div><div class="ln w70"></div>
+          <p style="margin-top:10px"><b>关键动态</b></p>
+          <div class="ln"></div><div class="ln w45"></div>
+          <div class="ln"></div>
+          <p style="margin-top:10px;color:var(--accent)">来源：站内 3 条</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 06 移动端 ============ -->
+  <section class="sec" id="mobile">
+    <div class="sec-hd"><span class="num">06</span><h2>移动端 390：单列 + 横向滚动 + 导出收进菜单</h2><span class="hint">侧栏变抽屉</span></div>
+    <div class="phones">
+      <div class="phone">
+        <div class="phone-hd"><span class="brand">404<em>Home</em></span><span class="menu">☰</span></div>
+        <div class="phone-body">
+          <div style="display:flex;align-items:baseline;justify-content:space-between">
+            <b style="font-size:15px">AI 研究员</b>
+            <span style="font-size:11px;color:var(--ink-soft)">余额 ¥2.86</span>
+          </div>
+          <div class="skill-tabs">
+            <button class="skill-tab on" type="button">AI 周报</button>
+            <button class="skill-tab" type="button">产品速览</button>
+            <button class="skill-tab" type="button">竞品对比</button>
+            <button class="skill-tab" type="button">工具选型</button>
+          </div>
+          <div class="presets">
+            <button class="chip" type="button">最近 AI 行业新闻</button>
+            <button class="chip" type="button">这周最重要的 5 件事</button>
+          </div>
+          <textarea class="q">帮我看下最近 AI 行业有什么新闻</textarea>
+          <div class="compose-foot">
+            <div class="seg">
+              <button class="on" type="button">站内</button>
+              <button type="button" disabled>联网 🔒</button>
+              <button type="button" disabled>混合 🔒</button>
+            </div>
+            <button class="btn primary go" type="button">开始研究 →</button>
+          </div>
+        </div>
+      </div>
+      <div class="phone">
+        <div class="phone-hd"><span class="brand">404<em>Home</em></span><span class="menu">☰</span></div>
+        <div class="phone-body">
+          <div style="display:flex;align-items:center;gap:8px">
+            <b style="font-size:14px">2026 年第 52 周 AI 行业周报</b>
+            <span class="status done" style="margin-left:auto"><span class="dot"></span>已完成</span>
+          </div>
+          <div style="font-size:11px;color:var(--ink-soft)">AI 周报 · 站内 · 4 步 · 28.6s</div>
+          <div class="actions">
+            <button class="btn sm" type="button">导出 md</button>
+            <button class="btn sm" type="button">导出 Word</button>
+            <button class="btn sm" type="button">PDF</button>
+          </div>
+          <div class="md">
+            <h2 style="font-size:15px">摘要</h2>
+            <p>本周 AI 行业主线是模型版本迭代与 Agent 工具链落地<span class="cite">[1]</span>。</p>
+            <h2 style="font-size:15px">关键动态</h2>
+            <ol>
+              <li><b>模型版本</b>：DeepSeek 12 月新版本提升明显<span class="cite">[2]</span>。</li>
+              <li><b>Agent 工具链</b>：MCP 生态继续扩展<span class="cite">[3]</span>。</li>
+            </ol>
+          </div>
+          <div class="srcs">
+            <h3>来源</h3>
+            <ol>
+              <li><span class="k site">站内</span><a href="#">2026 年第 52 周 AI 资讯汇总</a></li>
+              <li><span class="k site">站内</span><a href="#">DeepSeek 12 月新版本实测</a></li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </div>
+    <p class="lead" style="margin-top:12px">移动端：侧栏「历史报告」收进顶部 ☰ 抽屉（同 Trial 的 sidebarOpen 模式）；skill tabs / 预设 chips 横向滚动不换行；导出按钮 3 个并排，不折叠。</p>
+  </section>
+
+  <!-- ============ 07 导出 ============ -->
+  <section class="sec" id="export">
+    <div class="sec-hd"><span class="num">07</span><h2>导出三格式：md / Word(.doc) / 打印 PDF</h2><span class="hint">全部零新增依赖</span></div>
+    <div class="tbl-wrap"><table class="tbl">
+      <thead><tr><th style="width:110px">格式</th><th style="width:270px">实现</th><th>内容</th><th style="width:180px">文件名</th></tr></thead>
+      <tbody>
+        <tr><td>Markdown</td><td>服务端 <code>GET /reports/:id/export?format=md</code>，<code>text/markdown</code> + <code>attachment</code></td><td><code>content_md</code> + 追加 <code>## 来源</code> 编号列表（1. [title](url)）</td><td>标题-YYYYMMDD.md</td></tr>
+        <tr><td>Word</td><td>服务端 <code>?format=doc</code>，<code>application/msword</code>，HTML 包装（Word MIME 头 + 简单 md→html）</td><td>标题 / 正文 / 来源；<b>全部 HTML 转义</b>；表格转 <code>&lt;table&gt;</code></td><td>标题-YYYYMMDD.doc</td></tr>
+        <tr><td>PDF</td><td>前端 <code>window.print()</code> + <code>@media print</code> 样式</td><td>只打印报告正文与来源：隐藏导航、侧栏、输入区、按钮、折叠过程</td><td>浏览器「另存为 PDF」</td></tr>
+      </tbody>
+    </table></div>
+    <p class="lead" style="margin-top:12px">不引 <code>docx</code> / <code>puppeteer</code>；真 <code>.docx</code>（OOXML）与富媒体图表列为 P2 follow-up。PDF 分页由浏览器决定，长表格可能跨页。</p>
+  </section>
+
+  <!-- ============ 08 状态与边界 ============ -->
+  <section class="sec" id="states">
+    <div class="sec-hd"><span class="num">08</span><h2>状态与边界（7 个必须有的态）</h2><span class="hint">每个都要有文案</span></div>
+    <div class="states">
+      <div class="state">
+        <div class="state-hd"><b>未配搜索 key 降级</b><span>meta.degraded = true</span></div>
+        <div class="state-body">
+          <div class="notice info">未配置搜索服务，已改用站内检索（报告仅基于站内文章与工具库）</div>
+          <div style="font-size:12px;color:var(--ink-soft)">前端：联网 / 混合按钮禁用 + 分段控件下方一行灰字说明。</div>
+        </div>
+      </div>
+      <div class="state">
+        <div class="state-hd"><b>步数用尽 / 截断</b><span>truncated = true</span></div>
+        <div class="state-body">
+          <div class="notice">已达到 8 步研究上限，报告可能不完整；可以换个更具体的主题重新研究。</div>
+          <div style="font-size:12px;color:var(--ink-soft)">报告仍正常落库、可导出。</div>
+        </div>
+      </div>
+      <div class="state">
+        <div class="state-hd"><b>停止 / 超时</b><span>status = stopped</span></div>
+        <div class="state-body">
+          <div class="notice">已停止生成，保留已生成的部分内容。</div>
+          <div style="font-size:12px;color:var(--ink-soft)">超时 120s 自动停止；用户点「停止生成」或关闭页面同效。</div>
+        </div>
+      </div>
+      <div class="state">
+        <div class="state-hd"><b>余额不足 / 并发 / 日限</b><span>402 / 409 / 429</span></div>
+        <div class="state-body">
+          <div class="notice err">余额不足，请联系运营加额</div>
+          <div class="notice err" style="margin:0">你已有一个研究在进行中，请等它结束</div>
+          <div class="notice err" style="margin:0">今日研究次数已用完（20 次），明天再来</div>
+        </div>
+      </div>
+      <div class="state">
+        <div class="state-hd"><b>0 来源</b><span>sources = []</span></div>
+        <div class="state-body">
+          <div class="notice">未检索到可引用来源，以下内容基于模型知识，请自行核实。</div>
+          <div style="font-size:12px;color:var(--ink-soft)">不渲染空的「来源」区。</div>
+        </div>
+      </div>
+      <div class="state">
+        <div class="state-hd"><b>抓取失败 / 工具失败</b><span>{ok:false}</span></div>
+        <div class="state-body">
+          <div style="font-size:12px;color:var(--ink-soft)">工具失败不阻断研究：trace 里该步标红（如 <code>fetch_page · 超时</code>），模型换来源继续；报告可正常产出。</div>
+          <div class="trace-step fail" style="margin-top:6px"><span class="i">!</span><span class="n">fetch_page</span><span class="a">example.com/blocked</span><span class="r">拒绝（内网地址）</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 09 文案 / 清单 / 决策 ============ -->
+  <section class="sec" id="plan">
+    <div class="sec-hd"><span class="num">09</span><h2>文案对照 + 改动清单 + 决策定稿</h2><span class="hint">全部已定</span></div>
+    <div class="tbl-wrap"><table class="tbl">
+      <thead><tr><th style="width:150px">位置</th><th>文案</th></tr></thead>
+      <tbody>
+        <tr><td>导航 / 页面标题</td><td>AI 研究员</td></tr>
+        <tr><td>副标题</td><td>输入主题或选一个套路，研究员检索站内 / 联网资料，产出一份带来源的报告。</td></tr>
+        <tr><td>输入区标题</td><td>想研究什么？</td></tr>
+        <tr><td>placeholder</td><td>例如：帮我看下最近 AI 行业有什么新闻</td></tr>
+        <tr><td>主按钮</td><td>开始研究 → / 研究中… / 停止生成</td></tr>
+        <tr><td>导出按钮</td><td>导出 Markdown / 导出 Word / 打印 / PDF</td></tr>
+        <tr><td>细字提示</td><td>单次最多 8 步 · 联网模式最多 4 次搜索 + 4 次抓取 · 报告仅本人可见</td></tr>
+        <tr><td>禁用 tooltip</td><td>未配置搜索服务</td></tr>
+      </tbody>
+    </table></div>
+
+    <div class="tbl-wrap" style="margin-top:14px"><table class="tbl">
+      <thead><tr><th style="width:60px">优先级</th><th style="width:230px">模块 / 文件</th><th>改什么</th><th style="width:150px">依赖</th></tr></thead>
+      <tbody>
+        <tr><td><span class="pill p0">P0</span></td><td><code>server/db.js</code></td><td>建 <code>research_reports</code> 表 + 索引（Op1）</td><td>无</td></tr>
+        <tr><td><span class="pill p0">P0</span></td><td><code>shared/agent-tool-specs.json</code> · <code>llm/tools.js</code> · <code>llm/agent.js</code></td><td>3 个工具 + <code>getToolDefinitions(names)</code> + <code>toolNames</code> 子集（Op2）</td><td>content-search Op4（<code>search_site</code>）</td></tr>
+        <tr><td><span class="pill p0">P0</span></td><td><code>services/research/{webSearch,fetchPage}.js</code></td><td>Tavily 适配 + SSRF 防护 + 超时/大小/清洗（Op2）</td><td><code>TAVILY_API_KEY</code>（可选）</td></tr>
+        <tr><td><span class="pill p0">P0</span></td><td><code>config/research-skills.js</code> · <code>services/research/{run,sources,export}.js</code> · <code>llm/prompt.js</code></td><td>5 skill、编排、来源抽取、md/doc 导出、research prompt（Op3）</td><td>Op1/Op2</td></tr>
+        <tr><td><span class="pill p0">P0</span></td><td><code>routes/research.js</code> · <code>server/app.js</code></td><td>meta / runs SSE / reports CRUD / export + 配额并发超时（Op4）</td><td>Op3</td></tr>
+        <tr><td><span class="pill p0">P0</span></td><td><code>src/views/Research.vue</code> · <code>useResearchRun.js</code> · <code>router</code> · <code>AppHeader</code> · <code>api</code></td><td>本稿页面 + 导航入口 + SSE 组合式 + 导出按钮 + 打印样式（Op5）</td><td>Op4</td></tr>
+        <tr><td><span class="pill p1">P1</span></td><td><code>scripts/eval-research.js</code> · <code>research-golden.json</code></td><td>8 条 golden + 6 指标 + 落盘（Op6）</td><td>Op3/Op4</td></tr>
+        <tr><td><span class="pill p1">P1</span></td><td><code>AGENTS.md</code> · <code>docs/learn/02</code> · README · About · kh-011</td><td>解冻联网研究员 + 口径同步 + RAG 知识块（Op7）</td><td>sync 脚本</td></tr>
+        <tr><td><span class="pill p2">P2</span></td><td>admin 汇总 / 发布为文章 / 真 .docx</td><td>后续再说</td><td>—</td></tr>
+      </tbody>
+    </table></div>
+
+    <div class="tbl-wrap" style="margin-top:14px"><table class="tbl">
+      <thead><tr><th style="width:44px">#</th><th style="width:230px">决策点</th><th>定稿</th><th style="width:70px">状态</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>周报与研究员的关系</td><td>合并为一个入口「AI 研究员」；周报 = <code>weekly</code> skill + 站内模式</td><td><span class="pill fixed">已定</span></td></tr>
+        <tr><td>2</td><td>入口位置</td><td>顶部导航「AI 研究员」，紧跟「DeepSeek 试用」；路由 <code>/research</code></td><td><span class="pill fixed">已定</span></td></tr>
+        <tr><td>3</td><td>检索方式</td><td>3 种：<code>site</code>（默认）/ <code>web</code> / <code>mixed</code>；无 key 降级 site</td><td><span class="pill fixed">已定</span></td></tr>
+        <tr><td>4</td><td>内置 skill</td><td>5 个：weekly / brief / compare / select / free；不改工具权限</td><td><span class="pill fixed">已定</span></td></tr>
+        <tr><td>5</td><td>报告存哪</td><td>新表 <code>research_reports</code>；不写 <code>posts</code>，不入站内索引</td><td><span class="pill fixed">已定</span></td></tr>
+        <tr><td>6</td><td>来源怎么来</td><td>后端从 <code>tool_trace</code> 确定性抽取，去重 ≤20 条；模型不写 URL</td><td><span class="pill fixed">已定</span></td></tr>
+        <tr><td>7</td><td>导出格式</td><td>md（服务端）/ Word .doc（服务端 HTML 包装）/ PDF（前端打印）；零新增依赖</td><td><span class="pill fixed">已定</span></td></tr>
+        <tr><td>8</td><td>步数与配额</td><td>maxSteps 8；web_search ≤4、fetch_page ≤4；并发 1；日限 20；超时 120s</td><td><span class="pill fixed">已定</span></td></tr>
+        <tr><td>9</td><td>安全</td><td>网页内容标 <code>untrusted</code>；SSRF 防护；导出全转义；报告仅本人可见</td><td><span class="pill fixed">已定</span></td></tr>
+      </tbody>
+    </table></div>
+
+    <div class="notice" style="margin-top:14px;display:block">
+      <b>明确不做（沿用冻结边界）</b>：写操作工具、Multi-Agent、ChatBI、完整 A2UI、LangGraph/LangChain、embedding；不做「深度研究/全网调研」夸大文案；不引 docx/puppeteer 依赖。
+    </div>
+  </section>
+
+  <footer class="foot">
+    <span>404Home · design/ux-web-research-v1.html · 2026-12-30</span>
+    <span>关联：ADR-20261230-web-research-report · 规范 404home-web-research · 画布 canvases/20261230-web-research.md</span>
+  </footer>
+</div>
+
+<script>
+document.getElementById('themeBtn').addEventListener('click', function () {
+  var root = document.documentElement;
+  root.setAttribute('data-theme', root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+});
+</script>
+</body>
+</html>

@@ -5,6 +5,8 @@ alwaysApply: true
 
 # SPDD Core
 
+> 规则真源：根目录 `AGENTS.md`（§4 SPDD 流程）。本文件是 Cursor 侧细化镜像，修改时两处同步。
+
 本仓库用 **SPDD** 做 AI 协作，开发默认 **SDD + TDD**。非琐碎改动时：
 
 1. 先查 `docs/spdd/rag/index.md`，需要则 Read 对应 knowledge。

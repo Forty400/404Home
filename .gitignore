@@ -2,3 +2,7 @@
 .workbuddy/
 *.miora
 404home/_ingest_setup_last.log
+
+# local course material & personal learn notes (not part of the public 404Home repo)
+小鹅通-飞书资料/
+docs/learn/
