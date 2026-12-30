@@ -14,7 +14,9 @@
     "reindex:tools": "npm --prefix server run reindex:tools",
     "eval:recall": "npm --prefix server run eval:recall",
     "eval:agent": "npm --prefix server run eval:agent",
-    "eval:agent:stub": "npm --prefix server run eval:agent:stub"
+    "eval:agent:stub": "npm --prefix server run eval:agent:stub",
+    "eval:research": "npm --prefix server run eval:research",
+    "eval:research:stub": "npm --prefix server run eval:research:stub"
   },
   "dependencies": {
     "concurrently": "^10.0.5",

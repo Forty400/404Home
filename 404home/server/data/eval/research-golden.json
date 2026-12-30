@@ -1,0 +1,99 @@
+[
+  {
+    "id": "RS01",
+    "category": "weekly-site",
+    "query": "帮我看下最近 AI 行业有什么新闻",
+    "skill": "weekly",
+    "mode": "site",
+    "expectTools": ["search_site"],
+    "plan": [
+      { "tool_calls": [{ "name": "search_site", "arguments": { "query": "DeepSeek", "type": "post", "limit": 5 } }] },
+      { "content": "# 2026 年第 52 周 AI 行业周报\n\n## 摘要\n本周站内资讯聚焦模型版本更新与 Agent 工具链[1]。\n\n## 关键动态\n- 模型版本更新\n- Agent 工具链扩展\n\n## 影响\n个人开发者可用低成本方式落地工具调用。\n\n## 结论\n持续关注模型更新与站内教程。" }
+    ]
+  },
+  {
+    "id": "RS02",
+    "category": "weekly-site",
+    "query": "这周 AI 圈最重要的 5 件事",
+    "skill": "weekly",
+    "mode": "site",
+    "expectTools": ["search_site"],
+    "plan": [
+      { "tool_calls": [{ "name": "search_site", "arguments": { "query": "AI", "type": "all", "limit": 8 } }] },
+      { "content": "# 本周 AI 圈 5 件事\n\n## 摘要\n按站内资料整理本周重点[1][2]。\n\n## 关键动态\n1. 模型发布\n2. 工具更新\n3. 教程上新\n4. 行业资讯\n5. 生态变化\n\n## 影响\n工具链与成本控制成为焦点。\n\n## 结论\n按需查阅站内教程。" }
+    ]
+  },
+  {
+    "id": "RS03",
+    "category": "brief-site",
+    "query": "DeepSeek 12 月新版本性能怎么样",
+    "skill": "brief",
+    "mode": "site",
+    "expectTools": ["search_site"],
+    "plan": [
+      { "tool_calls": [{ "name": "search_site", "arguments": { "query": "DeepSeek", "type": "tool", "limit": 5 } }] },
+      { "content": "# DeepSeek 12 月新版本速览\n\n## 一句话结论\n站内已收录 DeepSeek 工具条目与相关教程[1]。\n\n## 新能力\n推理与代码任务提升。\n\n## 价格与限制\n以站内条目说明为准。\n\n## 适合谁\n需要低成本调用大模型的个人与团队。" }
+    ]
+  },
+  {
+    "id": "RS04",
+    "category": "compare-mixed",
+    "query": "Cursor 和 Trae 对比",
+    "skill": "compare",
+    "mode": "mixed",
+    "expectTools": ["search_site", "web_search"],
+    "plan": [
+      { "tool_calls": [{ "name": "search_site", "arguments": { "query": "Cursor", "type": "tool", "limit": 5 } }] },
+      { "tool_calls": [{ "name": "web_search", "arguments": { "query": "Cursor vs Trae", "max_results": 3 } }] },
+      { "content": "# Cursor 与 Trae 对比\n\n## 对比表\n| 维度 | Cursor | Trae |\n| --- | --- | --- |\n| 定位 | AI IDE | AI IDE |\n\n## 各自优势\n站内条目可作参考[1]。\n\n## 选型建议\n按团队习惯与预算选择。" }
+    ]
+  },
+  {
+    "id": "RS05",
+    "category": "select-site",
+    "query": "团队做知识库选什么 AI 工具",
+    "skill": "select",
+    "mode": "site",
+    "expectTools": ["search_site"],
+    "plan": [
+      { "tool_calls": [{ "name": "search_site", "arguments": { "query": "知识库", "type": "tool", "limit": 5 } }] },
+      { "content": "# 团队知识库 AI 工具选型\n\n## 需求理解\n团队知识库检索与问答。\n\n## 候选工具\n站内工具库结果[1]。\n\n## 推荐与理由\n优先考虑支持中文与权限管理的工具。" }
+    ]
+  },
+  {
+    "id": "RS06",
+    "category": "select-site",
+    "query": "免费好用的 AI 视频工具推荐",
+    "skill": "select",
+    "mode": "site",
+    "expectTools": ["list_tools_by_tag"],
+    "plan": [
+      { "tool_calls": [{ "name": "list_tools_by_tag", "arguments": { "tag": "视频" } }] },
+      { "content": "# 免费 AI 视频工具推荐\n\n## 需求理解\n免费或带免费额度的 AI 视频工具。\n\n## 候选工具\n按站内标签「视频」筛选[1]。\n\n## 推荐与理由\n按生成时长与导出限制筛选。" }
+    ]
+  },
+  {
+    "id": "RS07",
+    "category": "free-site",
+    "query": "AI 对前端开发的影响",
+    "skill": "free",
+    "mode": "site",
+    "expectTools": ["search_site"],
+    "plan": [
+      { "tool_calls": [{ "name": "search_site", "arguments": { "query": "前端", "type": "all", "limit": 5 } }] },
+      { "content": "# AI 对前端开发的影响\n\n## 摘要\n站内资料从工具与工作流两方面讨论[1]。\n\n## 关键信息\n代码补全、组件生成、测试辅助。\n\n## 分析\n重复性工作被压缩，工程判断更重要。\n\n## 结论\n把 AI 当作结对工具而非替代。" }
+    ]
+  },
+  {
+    "id": "RS08",
+    "category": "brief-web",
+    "query": "Kimi 最新版本更新了什么",
+    "skill": "brief",
+    "mode": "web",
+    "expectTools": ["web_search"],
+    "plan": [
+      { "tool_calls": [{ "name": "web_search", "arguments": { "query": "Kimi 最新版本", "max_results": 3 } }] },
+      { "content": "# Kimi 最新版本速览\n\n## 一句话结论\n未配置搜索服务时无法联网核实，以下仅作结构示例。\n\n## 新能力\n未找到相关来源。\n\n## 价格与限制\n以官方说明为准。\n\n## 适合谁\n长文本处理场景。" }
+    ]
+  }
+]

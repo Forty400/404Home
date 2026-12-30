@@ -53,8 +53,27 @@ function stubPlanResult(provider, step) {
     finish_reason: calls.length ? 'tool_calls' : 'stop',
     model: `stub-plan-${provider.id}`,
     usage,
-    cost_cents: 0
+    cost_cents: 0,
+    delayMs: Math.max(0, Number(step.delay_ms) || 0)
   }
+}
+
+/** Test-only: wait ms unless the signal aborts first. */
+function stubSleep(ms, signal) {
+  return new Promise((resolve) => {
+    if (!ms || ms <= 0) return resolve()
+    const timer = setTimeout(resolve, ms)
+    if (signal) {
+      signal.addEventListener(
+        'abort',
+        () => {
+          clearTimeout(timer)
+          resolve()
+        },
+        { once: true }
+      )
+    }
+  })
 }
 
 function usageToCents(usage, rates) {
@@ -224,7 +243,8 @@ async function* chatStream(provider, messages, { signal, tools, toolChoice } = {
   const stubStep = nextStubStep()
   if (stubStep) {
     const full = stubPlanResult(provider, stubStep)
-    if (full.content) {
+    if (full.delayMs) await stubSleep(full.delayMs, signal)
+    if (full.content && !signal?.aborted) {
       const chunks = full.content.match(/[\s\S]{1,12}/g) || [full.content]
       for (const part of chunks) {
         if (signal?.aborted) break
@@ -235,8 +255,8 @@ async function* chatStream(provider, messages, { signal, tools, toolChoice } = {
       type: 'result',
       content: signal?.aborted ? '' : full.content,
       reasoning: full.reasoning,
-      tool_calls: full.tool_calls,
-      finish_reason: full.finish_reason,
+      tool_calls: signal?.aborted ? [] : full.tool_calls,
+      finish_reason: signal?.aborted ? 'aborted' : full.finish_reason,
       model: full.model,
       usage: full.usage,
       cost_cents: full.cost_cents

@@ -36,8 +36,11 @@ const server = new Server(
   { capabilities: { tools: {} } }
 )
 
+// Research-only tools (scope:'research') need a /research run context; not exposed over MCP.
+const MCP_SPECS = TOOL_SPECS.filter((spec) => spec.scope !== 'research')
+
 server.setRequestHandler(ListToolsRequestSchema, async () => ({
-  tools: TOOL_SPECS.map((spec) => ({
+  tools: MCP_SPECS.map((spec) => ({
     name: spec.name,
     description: spec.description,
     inputSchema: spec.parameters

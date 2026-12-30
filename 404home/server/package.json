@@ -12,6 +12,8 @@
     "eval:recall": "node scripts/eval-recall-at-5.js",
     "eval:agent": "node scripts/eval-agent.js",
     "eval:agent:stub": "node scripts/eval-agent.js --stub",
+    "eval:research": "node scripts/eval-research.js",
+    "eval:research:stub": "node scripts/eval-research.js --stub",
     "ingest": "node ingest/run.js",
     "ingest:dry": "node ingest/run.js --dry-run"
   },

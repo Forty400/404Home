@@ -2,7 +2,7 @@
   <div class="page container">
     <div class="section-title">
       <h2>智能检索</h2>
-      <p class="sub">用一句话描述需求，双路召回 + LLM 精排给出候选与推荐理由</p>
+      <p class="sub">用一句话描述需求，按关键词与标签给出候选与推荐理由</p>
     </div>
 
     <SearchBar v-model="q" default-mode="smart" :show-hints="false" @submit="onSubmit" />

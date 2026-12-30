@@ -10,13 +10,40 @@ const fs = require('node:fs')
 const path = require('node:path')
 const { db, parseTool } = require('../../db')
 const { smartSearch } = require('../smartSearch')
+const { searchSite } = require('../research/siteSearch')
+const { webSearch } = require('../research/webSearch')
+const { fetchPage } = require('../research/fetchPage')
 
 const SPECS_PATH = path.join(__dirname, '..', '..', '..', 'shared', 'agent-tool-specs.json')
-const TOOL_SPECS = JSON.parse(fs.readFileSync(SPECS_PATH, 'utf8'))
+const RAW_SPECS = JSON.parse(fs.readFileSync(SPECS_PATH, 'utf8'))
 
-/** OpenAI `tools` payload derived from the shared specs. */
-const TOOL_DEFINITIONS = TOOL_SPECS.map((spec) => ({ type: 'function', function: spec }))
-const TOOL_NAMES = TOOL_SPECS.map((spec) => spec.name)
+/** `scope: 'research'` marks tools only exposed inside /research runs (never the chat agent / MCP). */
+function toFunctionSpec(spec) {
+  const { scope, ...rest } = spec
+  return rest
+}
+
+/** All specs without the internal scope marker (shared schema source). */
+const TOOL_SPECS = RAW_SPECS.map(toFunctionSpec)
+/** Chat agent + MCP defaults: base tools only. */
+const TOOL_DEFINITIONS = RAW_SPECS.filter((s) => s.scope !== 'research').map((spec) => ({
+  type: 'function',
+  function: toFunctionSpec(spec)
+}))
+const TOOL_NAMES = TOOL_DEFINITIONS.map((d) => d.function.name)
+
+/**
+ * OpenAI `tools` payload filtered by names (file order preserved).
+ * No names / empty → base TOOL_DEFINITIONS (old behaviour).
+ */
+function getToolDefinitions(names) {
+  if (!Array.isArray(names) || !names.length) return TOOL_DEFINITIONS
+  const wanted = new Set(names)
+  return RAW_SPECS.filter((s) => wanted.has(s.name)).map((spec) => ({
+    type: 'function',
+    function: toFunctionSpec(spec)
+  }))
+}
 
 /** Hard cap for a tool result sent back to the model (UTF-8 bytes). */
 const MAX_RESULT_BYTES = Math.max(512, Number(process.env.AGENT_TOOL_MAX_BYTES) || 4096)
@@ -168,21 +195,65 @@ function listToolsByTag(args) {
   return ok({ tag, count: tools.length, tools })
 }
 
+/** search_site — site-internal search (posts LIKE + tools smartSearch shortcut). */
+async function searchSiteTool(args) {
+  const query = String(args.query ?? '').trim()
+  if (!query) return fail('query 不能为空', 'MISSING_QUERY')
+  const limit = Math.min(8, Math.max(1, Number(args.limit) || 5))
+  const type = ['all', 'post', 'tool'].includes(args.type) ? args.type : 'all'
+  return searchSite({ query, type, limit })
+}
+
+/** web_search — Tavily adapter; returns WEB_SEARCH_NOT_CONFIGURED when disabled. */
+async function webSearchTool(args) {
+  const query = String(args.query ?? '').trim()
+  if (!query) return fail('query 不能为空', 'MISSING_QUERY')
+  const maxResults = Math.min(5, Math.max(1, Number(args.max_results) || 5))
+  return webSearch(query, { maxResults })
+}
+
+/** fetch_page — SSRF-safe public page fetch. */
+async function fetchPageTool(args) {
+  const url = String(args.url ?? '').trim()
+  if (!url) return fail('url 不能为空', 'MISSING_URL')
+  return fetchPage(url)
+}
+
 const HANDLERS = {
   search_tools: searchTools,
   get_tool_detail: getToolDetail,
-  list_tools_by_tag: listToolsByTag
+  list_tools_by_tag: listToolsByTag,
+  search_site: searchSiteTool,
+  web_search: webSearchTool,
+  fetch_page: fetchPageTool
+}
+
+/** Per-run call caps (research runs pass a shared ctx; chat passes none). */
+const RUN_LIMITS = { web_search: 4, fetch_page: 4 }
+
+function consumeRunLimit(name, ctx) {
+  const limit = RUN_LIMITS[name]
+  if (!limit || !ctx) return null
+  ctx.counts = ctx.counts || {}
+  const used = Number(ctx.counts[name] || 0)
+  if (used >= limit) {
+    return fail(`本次研究 ${name} 已达上限（${limit} 次）`, 'TOOL_LIMIT_REACHED')
+  }
+  ctx.counts[name] = used + 1
+  return null
 }
 
 /**
  * Execute a tool call. Never throws: every failure comes back as
  * `{ ok:false, error }` so the model can read it and recover, and the loop stays alive.
  */
-async function executeTool(name, rawArgs) {
+async function executeTool(name, rawArgs, ctx) {
   const args = parseArgs(rawArgs)
   if (args === null) return fail('工具参数不是合法 JSON', 'BAD_ARGS')
   const handler = HANDLERS[name]
   if (!handler) return fail(`未知工具: ${name}`, 'UNKNOWN_TOOL')
+  const limited = consumeRunLimit(name, ctx)
+  if (limited) return limited
   try {
     return await handler(args)
   } catch (err) {
@@ -194,6 +265,7 @@ module.exports = {
   TOOL_SPECS,
   TOOL_DEFINITIONS,
   TOOL_NAMES,
+  getToolDefinitions,
   parseArgs,
   executeTool,
   toToolContent,

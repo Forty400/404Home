@@ -203,6 +203,28 @@ function initSchema() {
 
     CREATE INDEX IF NOT EXISTS idx_tool_chunks_tool ON tool_chunks(tool_id);
     CREATE INDEX IF NOT EXISTS idx_tool_chunks_field ON tool_chunks(field);
+
+    CREATE TABLE IF NOT EXISTS research_reports (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      user_id INTEGER NOT NULL,
+      title TEXT NOT NULL DEFAULT '',
+      query TEXT NOT NULL DEFAULT '',
+      skill TEXT NOT NULL DEFAULT 'free',
+      mode TEXT NOT NULL DEFAULT 'site',
+      status TEXT NOT NULL DEFAULT 'running',
+      content_md TEXT NOT NULL DEFAULT '',
+      sources_json TEXT NOT NULL DEFAULT '[]',
+      tool_trace TEXT NOT NULL DEFAULT '',
+      steps INTEGER NOT NULL DEFAULT 0,
+      prompt_tokens INTEGER NOT NULL DEFAULT 0,
+      completion_tokens INTEGER NOT NULL DEFAULT 0,
+      cost_cents INTEGER NOT NULL DEFAULT 0,
+      created_at TEXT NOT NULL DEFAULT (datetime('now')),
+      updated_at TEXT NOT NULL DEFAULT (datetime('now')),
+      FOREIGN KEY (user_id) REFERENCES users(id)
+    );
+
+    CREATE INDEX IF NOT EXISTS idx_research_reports_user ON research_reports(user_id, created_at);
   `)
   migratePostsSchema()
   migrateToolsSchema()
@@ -322,6 +344,7 @@ initSchema()
 
 module.exports = {
   db,
+  initSchema,
   parseTool,
   parsePost,
   POST_LIFECYCLES,

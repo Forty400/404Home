@@ -55,7 +55,7 @@ function getStatus() {
  * Chat completion with optional function-calling agent loop.
  * opts: { useTools?: boolean, maxSteps?: number }
  */
-async function chat({ provider: providerId, messages, useTools, maxSteps } = {}) {
+async function chat({ provider: providerId, messages, useTools, maxSteps, toolNames, toolContext } = {}) {
   const provider = resolveProvider(providerId)
   if (!isProviderConfigured(provider)) {
     const err = new Error('DeepSeek API Key 未配置')
@@ -63,14 +63,22 @@ async function chat({ provider: providerId, messages, useTools, maxSteps } = {})
     err.code = 'DEEPSEEK_NOT_CONFIGURED'
     throw err
   }
-  return runAgentChat(provider, messages, { useTools, maxSteps })
+  return runAgentChat(provider, messages, { useTools, maxSteps, toolNames, toolContext })
 }
 
 /**
  * Streaming chat with optional function-calling agent loop.
  * Yields: delta / tool_call / tool_result / result.
  */
-async function* chatStream({ provider: providerId, messages, signal, useTools, maxSteps } = {}) {
+async function* chatStream({
+  provider: providerId,
+  messages,
+  signal,
+  useTools,
+  maxSteps,
+  toolNames,
+  toolContext
+} = {}) {
   const provider = resolveProvider(providerId)
   if (!isProviderConfigured(provider)) {
     const err = new Error('DeepSeek API Key 未配置')
@@ -78,7 +86,7 @@ async function* chatStream({ provider: providerId, messages, signal, useTools, m
     err.code = 'DEEPSEEK_NOT_CONFIGURED'
     throw err
   }
-  yield* runAgentStream(provider, messages, { signal, useTools, maxSteps })
+  yield* runAgentStream(provider, messages, { signal, useTools, maxSteps, toolNames, toolContext })
 }
 
 module.exports = {

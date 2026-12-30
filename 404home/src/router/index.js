@@ -87,6 +87,12 @@ const routes = [
         meta: { title: 'DeepSeek 试用' },
         component: () => import('@/views/Trial.vue')
       },
+      {
+        path: 'research',
+        name: 'research',
+        meta: { title: 'AI 研究员' },
+        component: () => import('@/views/Research.vue')
+      },
       { path: 'login', name: 'user-login', component: () => import('@/views/user/Login.vue') },
       { path: 'register', name: 'user-register', component: () => import('@/views/user/Register.vue') }
     ]

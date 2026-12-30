@@ -38,7 +38,15 @@ Agent 工具闭环技术说明（工具 loop / SSE / 评测 / 轨迹）：[docs/
    - 刷新页面后历史消息仍能展开同一份轨迹（来自 `chat_messages.tool_trace`）
 3. （评测）`npm run eval:agent:stub` 离线验脚本；`npm run eval:agent` 跑 15 条 golden 输出 `server/data/eval/agent-eval-latest.json`（带 `env:{embedding,rerank,degradedCount}` 口径标记）
 
-自动化：`npm test`（前端 vitest + 服务端 node:test，含 auth / wallet / chat / **smart-search** / **agent 工具层** / **agent 评测** P0）。
+自动化：`npm test`（前端 vitest + 服务端 node:test，含 auth / wallet / chat / **smart-search** / **agent 工具层** / **agent 评测** / **AI 研究员** P0）。
+
+## 先看路径 D · AI 研究员（约 4 步）
+
+1. 配置好 `DEEPSEEK_API_KEY`（沿用 `/trial` 的同一个 key，无需新增）；联网模式可选配 `WEB_SEARCH_PROVIDER=tavily` + `TAVILY_API_KEY`，未配时自动降级站内检索
+2. `npm run dev` → 打开 **AI 研究员**（`/research`）→ 登录
+3. 选 skill（AI 周报 / 产品速览 / 竞品对比 / 工具选型 / 自由研究）→ 点预设提示词或自填主题 → 选来源（站内 / 联网 / 混合）→ **开始研究**
+4. 生成完成后可看正文、来源区与折叠的研究过程轨迹；支持 **导出 Markdown / 导出 Word(.doc) / 打印 PDF**
+   - 评测：`npm run eval:research:stub` 离线验脚本；`npm run eval:research` 真实跑 8 条 golden 并写 `server/data/eval/research-eval-latest.json`（带 `env.stub` 口径标记）
 
 ## 架构简图
 
@@ -68,6 +76,7 @@ Browser ──/api/chat/completions/stream (SSE)──► Koa ── llm adapter
 | 站内只读 Agent 闭环：手写 function-calling loop + 三工具 schema 与 MCP 同源 + `tool_choice:'none'` 收口 | [deepseek-chat §2.11/§2.26](../docs/spdd/1-资产规范/404home-deepseek-chat.md) | [ADR-20261224](../docs/spdd/2-adr决策/ADR-20261224-agent-tool-loop.md) | `server/test/agent-tools-p0.test.js` TC-AT01…06；`server/test/chat-agent-p0.test.js` TC-A01…A06 |
 | Agent 评测集 15 条 + 可复跑脚本（工具选择 / 多步 / 命中@3 / p95 / 成本 / 步数上限） | [deepseek-chat §2.27](../docs/spdd/1-资产规范/404home-deepseek-chat.md) | [ADR-20261224](../docs/spdd/2-adr决策/ADR-20261224-agent-tool-loop.md) | `server/test/eval-agent-p0.test.js` TC-E01…E04；`npm run eval:agent:stub` / `eval:agent` |
 | Agent 轨迹 UI：SSE `tool_call/tool_result` 增量 + 历史 `tool_trace` 回放 | [deepseek-chat §2.28](../docs/spdd/1-资产规范/404home-deepseek-chat.md) | [ADR-20261224](../docs/spdd/2-adr决策/ADR-20261224-agent-tool-loop.md) | `src/utils/agentTrace.spec.js`；`/trial` 手测 |
+| AI 研究员（`/research`）：复用同一 agent loop（`toolNames` 子集 + `maxSteps=8`）+ 5 skill + 来源确定性抽取 + 零依赖导出 md/doc/打印 PDF + SSRF 防护 | [web-research](../docs/spdd/1-资产规范/404home-web-research.md) | [ADR-20261230-web-research-report](../docs/spdd/2-adr决策/ADR-20261230-web-research-report.md) | `server/test/research-p0.test.js` TC-WR01…13；`npm run eval:research:stub` |
 | 路由懒加载；入口 vendor gzip **46.20 KiB**，`/trial` JS gzip **3.13 KiB**（2026-10-18 build） | architecture 规则 11 | [perf-baseline](../docs/spdd/2-adr决策/ADR-20261015-perf-baseline.md) | `npm run build` 输出；无 Lighthouse 门禁 |
 
 面试可口述的 3 个深故事：双角色 JWT、分账用分、邮箱缓存——上表可直接指到文件。
@@ -75,9 +84,9 @@ Browser ──/api/chat/completions/stream (SSE)──► Koa ── llm adapter
 ## 非目标（当前作品集窗口）
 
 - 微信登录 / 支付、短信、小程序
-- 资讯运营扩张、联网研究员 / ChatBI / Multi-Agent / A2UI、微前端、全仓 TypeScript
+- 资讯运营扩张、ChatBI / Multi-Agent / A2UI、微前端、全仓 TypeScript
 - 以管理后台 CRUD 当主线演示
-- （例外）工具 RAG + MCP 已由 [ADR-20261105](../docs/spdd/2-adr决策/ADR-20261105-tool-rag-mcp.md) 局部解冻；Trial SSE + LLM 适配由 [ADR-20261109](../docs/spdd/2-adr决策/ADR-20261109-trial-sse-llm-adapter.md) 局部解冻；**站内只读 Agent 工具闭环**（三工具 / 手写 loop / 评测 / 轨迹）由 [ADR-20261224](../docs/spdd/2-adr决策/ADR-20261224-agent-tool-loop.md) 局部解冻（Multi-Agent / ChatBI / 联网研究员仍冻结）
+- （例外）工具 RAG + MCP 已由 [ADR-20261105](../docs/spdd/2-adr决策/ADR-20261105-tool-rag-mcp.md) 局部解冻；Trial SSE + LLM 适配由 [ADR-20261109](../docs/spdd/2-adr决策/ADR-20261109-trial-sse-llm-adapter.md) 局部解冻；**站内只读 Agent 工具闭环**由 [ADR-20261224](../docs/spdd/2-adr决策/ADR-20261224-agent-tool-loop.md) 局部解冻；**联网研究员**由 [ADR-20261230](../docs/spdd/2-adr决策/ADR-20261230-web-research-report.md) 局部解冻，仅限 `/research` 只读报告场景（默认关闭外部搜索）（Multi-Agent / ChatBI / 写操作工具仍冻结）
 
 详见 [ADR-20261015-portfolio-freeze](../docs/spdd/2-adr决策/ADR-20261015-portfolio-freeze.md)、[ADR-20261109](../docs/spdd/2-adr决策/ADR-20261109-trial-sse-llm-adapter.md)。
 

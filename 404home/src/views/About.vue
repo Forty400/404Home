@@ -9,6 +9,7 @@
       <h2>演示入口</h2>
       <div class="actions">
         <router-link class="btn btn-primary" to="/trial">DeepSeek 试用（SSE 流式）</router-link>
+        <router-link class="btn" to="/research">AI 研究员（带来源报告）</router-link>
         <router-link class="btn" to="/smart-search">工具智能检索</router-link>
       </div>
 
@@ -19,13 +20,18 @@
           ——服务端 SSE 增量输出，结束后按 usage 走账本扣费；Key 永不进前端。
         </li>
         <li>
-          <strong>工具 RAG + MCP</strong>
-          ——双路召回 + RRF + LLM 精排；评测脚本与 MCP 工具可指到文件。
+          <strong>工具检索 + MCP 同源</strong>
+          ——工具库按关键词与标签检索；工具 schema 与 MCP 共用一份，评测脚本可复跑。
         </li>
         <li>
           <strong>站内 Agent 工具闭环</strong>
           ——手写 function-calling loop，三工具（检索 / 详情 / 标签）schema 与 MCP 共用一份，末步
           <code>tool_choice:'none'</code> 收口；<code>/trial</code> 内可展开查看调用轨迹。
+        </li>
+        <li>
+          <strong>AI 研究员</strong>
+          ——同一 loop 按来源切换工具子集（站内 / 联网 / 混合，最多 8 步），5 个报告套路，来源由
+          <code>tool_trace</code> 确定性抽取，导出 Markdown / Word / 打印 PDF；联网默认关闭、网页抓取带 SSRF 防护。
         </li>
         <li>
           <strong>双角色 JWT 与账本用分</strong>
@@ -39,7 +45,8 @@
       </p>
 
       <p class="non-goal">
-        <strong>非目标（本窗口）</strong>：不做 ChatBI、Multi-Agent、联网研究员、在线支付 / 微信登录；Agent 只做只读工具闭环，不做写操作。
+        <strong>非目标（本窗口）</strong>：不做 ChatBI、Multi-Agent、在线支付 / 微信登录；Agent 只做只读工具，不做写操作；联网研究员仅限
+        <code>/research</code> 只读报告场景且默认关闭外部搜索。
       </p>
     </article>
   </div>

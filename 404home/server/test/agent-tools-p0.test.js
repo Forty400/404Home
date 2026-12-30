@@ -36,8 +36,17 @@ describe('agent tools P0', () => {
     const specs = JSON.parse(
       fs.readFileSync(path.join(__dirname, '..', '..', 'shared', 'agent-tool-specs.json'), 'utf8')
     )
-    assert.deepEqual(TOOL_SPECS, specs)
-    assert.deepEqual(TOOL_DEFINITIONS, specs.map((s) => ({ type: 'function', function: s })))
+    const strip = (s) => {
+      const { scope, ...rest } = s
+      return rest
+    }
+    assert.deepEqual(TOOL_SPECS, specs.map(strip))
+    assert.deepEqual(
+      TOOL_DEFINITIONS,
+      specs
+        .filter((s) => s.scope !== 'research')
+        .map((s) => ({ type: 'function', function: strip(s) }))
+    )
     assert.deepEqual([...TOOL_NAMES].sort(), ['get_tool_detail', 'list_tools_by_tag', 'search_tools'])
     for (const s of specs) {
       assert.equal(s.parameters.type, 'object')

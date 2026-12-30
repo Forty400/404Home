@@ -14,7 +14,14 @@
  * the model to write the final answer instead of asking for another tool call.
  */
 const { chatCompletions, chatStream, usageToCents } = require('./openaiCompat')
-const { TOOL_DEFINITIONS, parseArgs, executeTool, toToolContent, TOOL_NAMES } = require('./tools')
+const {
+  TOOL_DEFINITIONS,
+  getToolDefinitions,
+  parseArgs,
+  executeTool,
+  toToolContent,
+  TOOL_NAMES
+} = require('./tools')
 
 const MAX_STEPS_DEFAULT = 5
 const MAX_STEPS_CAP = 8
@@ -52,7 +59,7 @@ function appendReasoning(total, chunk) {
 }
 
 /** Append assistant(tool_calls) + role:tool results to the conversation. */
-async function applyToolCalls(convo, round, trace, step) {
+async function applyToolCalls(convo, round, trace, step, toolContext) {
   const calls = round.tool_calls || []
   const assistant = {
     role: 'assistant',
@@ -69,7 +76,7 @@ async function applyToolCalls(convo, round, trace, step) {
     const startedAt = Date.now()
     // executeTool never throws: malformed args / unknown tool / handler errors all come
     // back as { ok:false, error } so the model can read it and recover.
-    const output = await executeTool(call.function.name, call.function.arguments)
+    const output = await executeTool(call.function.name, call.function.arguments, toolContext)
     const ms = Math.max(0, Date.now() - startedAt)
     convo.push({
       role: 'tool',
@@ -106,9 +113,9 @@ function finalResult({ content, reasoning, round, usage, provider, model, steps,
 }
 
 /** Non-streaming agent loop. */
-async function runAgentChat(provider, messages, { useTools, maxSteps } = {}) {
+async function runAgentChat(provider, messages, { useTools, maxSteps, toolNames, toolContext } = {}) {
   const enabled = !!useTools
-  const tools = enabled ? TOOL_DEFINITIONS : undefined
+  const tools = enabled ? getToolDefinitions(toolNames) : undefined
   const limit = maxStepsOf(maxSteps)
   const convo = [...messages]
   const usage = emptyUsage()
@@ -152,7 +159,7 @@ async function runAgentChat(provider, messages, { useTools, maxSteps } = {}) {
         truncated: true
       })
     }
-    await applyToolCalls(convo, round, trace, step)
+    await applyToolCalls(convo, round, trace, step, toolContext)
   }
 
   // Unreachable: the loop always returns on/before the last step.
@@ -160,9 +167,13 @@ async function runAgentChat(provider, messages, { useTools, maxSteps } = {}) {
 }
 
 /** Streaming agent loop. */
-async function* runAgentStream(provider, messages, { signal, useTools, maxSteps } = {}) {
+async function* runAgentStream(
+  provider,
+  messages,
+  { signal, useTools, maxSteps, toolNames, toolContext } = {}
+) {
   const enabled = !!useTools
-  const tools = enabled ? TOOL_DEFINITIONS : undefined
+  const tools = enabled ? getToolDefinitions(toolNames) : undefined
   const limit = maxStepsOf(maxSteps)
   const convo = [...messages]
   const usage = emptyUsage()
@@ -237,7 +248,7 @@ async function* runAgentStream(provider, messages, { signal, useTools, maxSteps 
     }
 
     yield { type: 'tool_call', step, calls: calls.map(toTraceCall) }
-    const applied = await applyToolCalls(convo, round, trace, step)
+    const applied = await applyToolCalls(convo, round, trace, step, toolContext)
     yield {
       type: 'tool_result',
       step,
@@ -257,5 +268,6 @@ module.exports = {
   runAgentStream,
   toolsEnabled,
   maxStepsOf,
-  TOOL_NAMES
+  TOOL_NAMES,
+  TOOL_DEFINITIONS
 }

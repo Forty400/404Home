@@ -212,8 +212,119 @@ export const api = {
     return donePayload
   },
 
-  adminChatSummary: () => request('/chat/admin/summary'),
-  adminChatSessions: (params = {}) => {
+  researchMeta: () => request('/research/meta', { userAuth: true }),
+  researchReports: () => request('/research/reports', { userAuth: true }),
+  researchReport: (id) => request(`/research/reports/${id}`, { userAuth: true }),
+  researchDeleteReport: (id) =>
+    request(`/research/reports/${id}`, { method: 'DELETE', userAuth: true }),
+
+  /**
+   * SSE stream for POST /api/research/runs.
+   * Calls onEvent({type, ...}) for meta/thinking/delta/tool_call/tool_result/done/error.
+   * Returns the final done payload; error frames throw with err.data.report when present.
+   */
+  researchRunStream: async (body, { signal, onEvent } = {}) => {
+    const headers = {
+      'Content-Type': 'application/json',
+      Accept: 'text/event-stream'
+    }
+    const token = getUserToken()
+    if (token) headers.Authorization = `Bearer ${token}`
+
+    const res = await fetch('/api/research/runs', {
+      method: 'POST',
+      headers,
+      body: JSON.stringify(body),
+      signal
+    })
+
+    const contentType = res.headers.get('content-type') || ''
+    if (!contentType.includes('text/event-stream')) {
+      const data = await res.json().catch(() => ({}))
+      if (!res.ok) {
+        const err = new Error(data.error || `请求失败 (${res.status})`)
+        err.status = res.status
+        err.data = data
+        throw err
+      }
+      return data
+    }
+
+    const reader = res.body.getReader()
+    const decoder = new TextDecoder()
+    let buffer = ''
+    let donePayload = null
+
+    for (;;) {
+      const { done, value } = await reader.read()
+      if (done) break
+      buffer += decoder.decode(value, { stream: true })
+      const chunks = buffer.split('\n\n')
+      buffer = chunks.pop() || ''
+      for (const block of chunks) {
+        const line = block
+          .split('\n')
+          .map((l) => l.trim())
+          .find((l) => l.startsWith('data:'))
+        if (!line) continue
+        const raw = line.slice(5).trim()
+        if (!raw || raw === '[DONE]') continue
+        let ev
+        try {
+          ev = JSON.parse(raw)
+        } catch {
+          continue
+        }
+        if (onEvent) onEvent(ev)
+        if (ev.type === 'done') donePayload = ev
+        if (ev.type === 'error') {
+          const err = new Error(ev.error || '研究失败')
+          err.status = 502
+          err.data = { code: ev.code, error: ev.error, report: ev.report || null }
+          throw err
+        }
+      }
+    }
+
+    if (!donePayload) {
+      const err = new Error('流式未完成')
+      err.status = 502
+      err.data = { code: 'STREAM_INCOMPLETE' }
+      throw err
+    }
+    return donePayload
+  },
+
+  /** Download an exported report (md/doc) with the user's token; returns { blob, filename }. */
+  researchExport: async (id, format) => {
+    const headers = {}
+    const token = getUserToken()
+    if (token) headers.Authorization = `Bearer ${token}`
+    const res = await fetch(
+      `/api/research/reports/${id}/export?format=${encodeURIComponent(format)}`,
+      { headers }
+    )
+    if (!res.ok) {
+      const data = await res.json().catch(() => ({}))
+      const err = new Error(data.error || `导出失败 (${res.status})`)
+      err.status = res.status
+      throw err
+    }
+    const blob = await res.blob()
+    const cd = res.headers.get('content-disposition') || ''
+    let filename = `research-report-${id}.${format}`
+    const star = cd.match(/filename\*=UTF-8''([^;]+)/i)
+    if (star) {
+      try {
+        filename = decodeURIComponent(star[1])
+      } catch {
+        /* keep fallback */
+      }
+    }
+    return { blob, filename }
+  },
+
+  adminChatSummary: () => request('/chat/admin/summary'),  adminChatSessions: (params = {}) => {
     const qs = new URLSearchParams(
       Object.entries(params).filter(([, v]) => v !== undefined && v !== '')
     ).toString()

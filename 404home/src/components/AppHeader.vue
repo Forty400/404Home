@@ -24,6 +24,7 @@
           @click="navOpen = false"
         >首页</RouterLink>
         <RouterLink to="/trial" @click="navOpen = false">DeepSeek 试用</RouterLink>
+        <RouterLink to="/research" @click="navOpen = false">AI 研究员</RouterLink>
         <RouterLink to="/smart-search" @click="navOpen = false">智能检索</RouterLink>
         <RouterLink to="/news" @click="navOpen = false">AI 资讯</RouterLink>
         <RouterLink to="/tutorials" @click="navOpen = false">教程资源</RouterLink>
@@ -153,7 +154,7 @@ export default {
     function logout() {
       clearUserToken()
       userEmail.value = ''
-      if (route.path.startsWith('/trial')) {
+      if (route.path.startsWith('/trial') || route.path.startsWith('/research')) {
         window.location.reload()
       }
     }

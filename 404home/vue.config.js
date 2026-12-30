@@ -4,6 +4,8 @@ module.exports = defineConfig({
   transpileDependencies: true,
   devServer: {
     port: 8080,
+    // SPA history mode: deep links like /research must serve index.html on refresh
+    historyApiFallback: true,
     proxy: {
       '/api': {
         target: 'http://localhost:3001',
