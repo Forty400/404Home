@@ -5,7 +5,7 @@
 - Related 条例: `docs/spdd/4-测试条例/404home-web-research-cases.md`
 - Related canvas: `docs/spdd/canvases/20261230-web-research.md`
 - Related spec: `docs/spdd/1-资产规范/404home-web-research.md`
-- Updated: 2026-12-30
+- Updated: 2026-12-31
 
 ## 1. System under test
 
@@ -14,8 +14,9 @@
 - `404home/server/services/llm/agent.js`（`toolNames` 子集 + `scene='research'` 步数）
 - `404home/server/services/llm/tools.js` + `shared/agent-tool-specs.json`（`search_site` / `web_search` / `fetch_page`）
 - `404home/server/services/research/`（`run.js` 编排、`sources.js` 抽取、`export.js` 导出、`webSearch.js`、`fetchPage.js` SSRF/清洗）
-- `404home/server/routes/research.js`（meta / runs SSE / reports CRUD / export）
+- `404home/server/routes/research.js`（meta / runs SSE / reports CRUD / export / admin 只读归档）
 - `404home/src/views/Research.vue`、`src/composables/useResearchRun.js`、`src/router/index.js`、`src/components/AppHeader.vue`
+- `404home/src/views/admin/ResearchReports.vue`、`src/layouts/AdminLayout.vue`（管理端「研究报告记录」，待实现）
 - `404home/server/scripts/eval-research.js` + `server/data/eval/research-golden.json`
 
 ## 2. In scope
@@ -29,6 +30,8 @@
 - 报告落库与 SSE：`meta → (thinking|delta|tool_call|tool_result)* → done`；`done` 含 reportId、sources、steps、cost；`status` 终态正确（done/error/stopped）
 - sources 确定性提取：来自 `tool_trace` 的 `web_search/fetch_page/search_site` 结果、按 url 去重、≤20 条、顺序稳定；无来源时为 `[]`；不从模型正文解析 URL
 - 导出：`format=md` 头部/正文+来源区拼接；`format=doc` 的 Word MIME、HTML 转义（`<script>` 变文本）、`.doc` 文件名；越权/不存在 404
+- 报告备份与软删（TC-WR15）：用户 `DELETE` 后用户侧列表不含、详情/导出/重复删除均 404，DB 行保留且 `content_md` 非空、`user_deleted_at` 非空；用户导出与管理员导出同一 md 内容
+- 管理端只读归档（TC-WR15）：`GET /api/research/admin/reports` 列表含用户已删记录（`email`、`user_deleted_at`、`stats`）、`q` 按邮箱/标题/主题过滤、`limit` 夹取；详情返回 `content_md / sources / tool_trace / email`；导出 md/doc 复用同一导出器，非法 `format` 400；未登录 401、普通用户 token 403、admin token 访问用户侧接口 403、不存在 404
 - 配额与并发：空/超长 query 400；余额 0 → 402；同用户 running 未过期 → 409；日限 20 → 429；超时 abort → `stopped`
 - 步数用尽：`maxSteps=8` 末步 `tool_choice:'none'`，`truncated=true` 仍存报告；工具失败不 throw、不中断 loop
 - skill / 预设：`GET /meta` 返回 5 个 skill 与各 presets、`available.{site,web}`、余额与日限；未知 skill 回落 `free`
@@ -41,7 +44,8 @@
 - 真实 Tavily / DeepSeek 联网质量与报告文笔（外网 + 主观，仅留手动冒烟）
 - 真实网页抓取的站点兼容性（反爬、JS 渲染页、登录墙）
 - 服务端 PDF 渲染 / 真 `.docx` 生成（v1 不做）
-- 报告发布为站内文章、admin 汇总页（P2，未实现）
+- 报告发布为站内文章（P2，未实现）；admin 修改/删除报告备份（不做，只读归档）
+- 管理端报告记录页的像素级/E2E（手测关键路径即可）
 - 大规模并发压测（单用户并发 1、站点日活很低）
 - 前端像素级/E2E（手测关键路径即可）
 
@@ -56,6 +60,8 @@
 | 无 key 路径 | 线上没配 Tavily 时整页不可用 | 降级 site + meta.degraded；前端禁用态 |
 | 导出 XSS | 报告含 `<script>` 进 Word/打印页 | 导出 HTML 全转义断言 |
 | 报告越权 | 读/删他人报告 | user_id 校验 + 404 断言 |
+| 报告备份丢失 | 用户删除若物理删行，中台无备份可读 | 软删 + DB 行/`content_md` 保留断言；管理端仍可读/导出 |
+| 管理端越权 | 普通用户拿到他人报告 md 备份 | admin 端点 `authRequired`：401/403 断言；admin 不能调用户侧接口 |
 | 工具子集漂移 | site 模式误暴露 web 工具 | 断言 `getToolDefinitions(names)` 名字集合 |
 
 ## 5. Gate

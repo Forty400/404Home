@@ -80,7 +80,7 @@
 - ADR：`docs/spdd/2-adr决策/ADR-20261230-content-search-fts-tag.md`（局部取代 ADR-20261105 向量条款、ADR-20261224 的 `env.embedding` 口径）
 - 规范 / 边界 / 条例：`docs/spdd/1-资产规范/404home-content-search.md`、`docs/spdd/3-测试边界/404home-content-search.md`、`docs/spdd/4-测试条例/404home-content-search-cases.md`（TC-CS01~13）
 - 画布：`docs/spdd/canvases/20261230-content-search.md`；知识块：`docs/spdd/rag/knowledge/404home-content-search.md`（kh-010）
-- AI 研究员（站内周报 + 联网研究员，/research）：ADR `docs/spdd/2-adr决策/ADR-20261230-web-research-report.md`、规范 `1-资产规范/404home-web-research.md`、边界 `3-测试边界/404home-web-research.md`、条例 `4-测试条例/404home-web-research-cases.md`（TC-WR01~13）、画布 `canvases/20261230-web-research.md`、UX `404home/design/ux-web-research-v1.html`、知识块 kh-011
+- AI 研究员（站内周报 + 联网研究员，/research）：ADR `docs/spdd/2-adr决策/ADR-20261230-web-research-report.md`、规范 `1-资产规范/404home-web-research.md`、边界 `3-测试边界/404home-web-research.md`、条例 `4-测试条例/404home-web-research-cases.md`（TC-WR01~15）、画布 `canvases/20261230-web-research.md`、UX `404home/design/ux-web-research-v1.html`、知识块 kh-011
 - 项目记忆：`.workbuddy/memory/MEMORY.md`；课程资料：`小鹅通-飞书资料/`
 
 ## 9. 变更记录
@@ -88,3 +88,4 @@
 - 2026-12-30 初版：整合 `.cursor/rules/{404home-content-search,spdd-core,404home-conventions,ponytail}.mdc`，升级为全 Agent 唯一真源，由 `scripts/sync-agent-rules.mjs` 同步到各工具入口。
 - 2026-12-30 二次修订：按 `ADR-20261230-web-research-report` 局部解冻「联网研究员」（仅 `/research` 只读报告场景），冻结清单与第 2 节口径同步。
 - 2026-12-30 三次修订：AI 研究员 Op1~Op7 落地（`/api/research/*`、`/research` 页面、`research_reports`、3 个 `scope:'research'` 只读工具、`eval:research`）；LLM 沿用现有 `DEEPSEEK_API_KEY`（同一 `llm.chatStream` 与计费），联网需 `WEB_SEARCH_PROVIDER=tavily` + `TAVILY_API_KEY`，未配降级站内。
+- 2026-12-31 四次修订：报告备份与管理端记录方案落资产（ADR 第 13 条 / 规范 2.12 / 条例 TC-WR15 / 画布 Op8）：用户删除改软删（`user_deleted_at`），数据库 `content_md` 保留 md 备份，管理端只读 `/api/research/admin/reports*` + 后台 `/admin/research`「研究报告记录」；**代码待实现**。

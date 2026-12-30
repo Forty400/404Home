@@ -33,7 +33,7 @@
 - 写操作工具、Multi-Agent、LangGraph/LangChain、ChatBI、完整 A2UI
 - 报告发布为站内文章 / 入站内索引（P2）
 - 真 `.docx`、服务端 PDF 渲染、富媒体图表（P2）
-- admin 汇总页（P2）
+- admin 修改/删除报告备份（管理端只读归档，见 Op 8）
 
 ### Acceptance criteria
 
@@ -42,6 +42,7 @@
 - [ ] `fetch_page` 对内网/非 http/重定向到内网全部拒绝且不发请求
 - [ ] 报告可导出 `.md`、`.doc`（HTML 转义正确）、浏览器打印为 PDF
 - [ ] 并发 409 / 日限 429 / 余额 402 / 超时 stopped 均有测试
+- [ ] 用户删除报告后用户侧不可见，DB 保留 `content_md` 备份，管理员可在 `/admin/research` 列表 / 阅读 / 导出 md（Op 8，TC-WR15）
 - [ ] `npm --prefix server test` 全绿；`npm run eval:research -- --stub` 落盘 6 指标
 - [ ] `node scripts/sync-agent-rules.mjs --check` 通过（AGENTS.md 解冻已同步）
 
@@ -155,6 +156,12 @@
 - **Do**: AGENTS.md 第 0 节解冻联网研究员、第 2 节改口径、变更记录加一行；跑 `node scripts/sync-agent-rules.mjs` + `--check`；learn/02 P3/P4 标注合并；README/About 加「AI 研究员」只写机制；写 kh-011。
 - **Done when**: `--check` 通过；全仓无「深度研究/全网调研」夸大词。
 
+### Op 8 · 报告备份与管理端记录（2026-12-31 方案已定，代码待实现）
+
+- **Files**: `server/db.js`（`user_deleted_at` 列 + `migrateResearchSchema`）、`server/routes/research.js`（用户侧过滤/软删 + `/admin/reports*`）、`src/api/index.js`（`adminResearchReports / adminResearchReport / adminResearchExport`）、`src/views/admin/ResearchReports.vue`（新）、`src/router/index.js`（`/admin/research`）、`src/layouts/AdminLayout.vue`（菜单「研究报告记录」）、`src/composables/useResearchRun.js`（删除确认文案说明保留备份）、`server/test/research-p0.test.js`（TC-WR15）
+- **Do**: 用户 `DELETE` 改软删（写 `user_deleted_at`），用户侧列表/详情/导出过滤 `user_deleted_at IS NULL`；管理端只读接口列表（含用户已删 + `q` 搜索 + `stats`）/详情（md 备份 + 来源 + 轨迹）/导出（复用 `sendExport`）；后台页面统计卡 + 列表 + 详情弹层（`MarkdownView`）+ 导出 md/doc。
+- **Done when**: TC-WR15 通过；`npm --prefix server test` 全绿；后台 `/admin/research` 手测列表/阅读/导出；`npm run build` 成功。
+
 ---
 
 ## Sync log
@@ -165,3 +172,4 @@
 | 2026-12-30 | Op1~Op7 已实现 | 建表 `research_reports`；3 个研究工具（`search_site`/`web_search`/`fetch_page`，`scope:'research'` 不进 chat/MCP）；`runAgentStream` 支持 `toolNames`/`toolContext`（web_search/fetch_page 每次 run ≤4）；`research-skills.js` 5 skill；`services/research/{sources,export,run,webSearch,fetchPage,siteSearch}.js`；`routes/research.js`（meta / runs SSE / reports / export）+ 配额并发超时；`Research.vue` + `useResearchRun.js` + 导航/路由/api + 打印样式；`eval-research.js` + 8 条 golden；`research-p0.test.js` 13 条全绿。`search_site` 暂走 shortcut（posts LIKE + smartSearch），content-search Op4 落地后切 `searchContent`。LLM 沿用 `DEEPSEEK_API_KEY`；联网需 `WEB_SEARCH_PROVIDER=tavily` + `TAVILY_API_KEY`，未配降级 site |
 | 2026-12-31 | 真实场景核对通过 | 后端 22 项（真实 key + 真实内容库副本）：4 个 skill 真实跑通（weekly/brief/select/mixed 降级），导出 md/doc 链接、并发 409、停止保留部分内容、日限 429、余额 402、跨用户 404、扣费账本均过；真实评测 `eval:research` 落盘（stub=false，citation=1、tool=0.75、steps=5.5、p95=16747ms、cost=4.25c、degraded=2）。前端无头 Chrome 端到端 13 项通过（预览/输入/预设/流式/报告/轨迹/暗色/历史/移动端 390/深链刷新）。修正：`search_site` 返回 `date`（周报按日期判断时效）、`weekly` hint 补时效口径、`.env` 配 `SITE_BASE_URL`、`.env.example` 补研究/联网配置、`vue.config.js` 开 `historyApiFallback`（dev 深链刷新） |
 | 2026-12-31 | 联网模式（Tavily）真实核对通过 | 本机 `.env` 配 `WEB_SEARCH_PROVIDER=tavily` + `TAVILY_API_KEY`（gitignore）后：`meta.available.web=true`；真实 `web`/`mixed` 各 1 次 run 全过（`mode=web/mixed`、`degraded=false`；`web_search` 4 次后 `TOOL_LIMIT_REACHED` 拦截、`fetch_page` 4 次上限 + 1 次真实 8s `FETCH_TIMEOUT` 优雅捕获；报告 20 来源含 12~16 外链；md 导出含外链）；新增 TC-WR14（webSearch mock：成功解析 / maxResults 夹取 / 丢弃无 url / 失败与超时映射），`research-p0.test.js` 14/14；真实 `eval:research` 复跑：`tool_use_acc` 0.75→1、`degraded_count` 2→0、`avg_steps` 6.5、`p95` 28868ms、`avg_cost_cents` 6（`env.web_available=true`）；浏览器 8/8（联网/混合解锁无锁、选中联网、真实 web run 报告标注「联网检索」、轨迹含 `web_search`/`fetch_page`、无 console/运行时错误） |
+| 2026-12-31 | 报告备份与管理端记录：方案与资产已落，代码未实现 | 需求：用户自己保留报告的同时，中台与数据库保留一份 md 备份，管理员可阅读。已更新 ADR 第 13 条、规范 2.1/2.2/2.10/2.12、边界、条例 TC-WR15、画布 Op 8、kh-011、README、AGENTS.md 并同步各 Agent 入口；代码按用户要求暂不开发（本轮曾试写已回退） |

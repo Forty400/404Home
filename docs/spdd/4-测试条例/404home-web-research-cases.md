@@ -5,7 +5,7 @@
 - Related boundary: `docs/spdd/3-测试边界/404home-web-research.md`
 - Related spec: `docs/spdd/1-资产规范/404home-web-research.md`
 - Code tests: `404home/server/test/research-p0.test.js`（实现时创建）
-- Updated: 2026-12-30
+- Updated: 2026-12-31
 
 ## Cases
 
@@ -121,6 +121,14 @@
 - **Then**: 请求打到 `{TAVILY_BASE_URL}/search` 且 body 带 `api_key`；`maxResults` 被夹到 1..5；无 `url` 的结果被丢弃；`content` 折叠空白后截 200 字符为 snippet、缺失时回退 `snippet` 字段；返回 `{ok:true, provider:'tavily', untrusted:true, count}`；HTTP 非 2xx → `WEB_SEARCH_FAILED`；超时 → `WEB_SEARCH_TIMEOUT`；空 query → `MISSING_QUERY`
 - **Notes**: 不配 key 的降级路径见 TC-WR03
 
+### TC-WR15 · 报告备份保留与管理端只读归档（待实现）
+
+- Priority: P0
+- **Given**: 用户 A 已有一条 `done` 报告（`content_md` 含 `## 摘要`，sources 2 条）；测试可签 admin JWT（`role:'admin'`）
+- **When**: A 调 `DELETE /api/research/reports/:id` → 再查 A 的列表 / 详情 / 导出 / 重复删除；用 admin token 查 `GET /api/research/admin/reports`、`?q=<A 邮箱>`、`?q=zzz-no-such`、`/admin/reports/:id`、`/admin/reports/:id/export?format=md`、`?format=pdf`；用匿名与 A 的 user token 访问 admin 端点；用 admin token 访问用户侧 `/api/research/reports`
+- **Then**: 删除 200 `{ok:true}`；A 侧列表不含该 id，详情 / 导出 / 重复删除均 404；DB 行仍在且 `content_md` 含原正文、`user_deleted_at` 非空；admin 列表含该记录（`email`、`user_deleted_at` 非空、`stats.user_deleted ≥ 1`），`q` 按邮箱命中、无匹配返回空；admin 详情含 `content_md / sources(2) / tool_trace / email`；admin 导出 md 200 且含 `## 来源` 与外链；`format=pdf` 400 `UNSUPPORTED_FORMAT`；匿名 401、普通用户 403、admin 调用户侧接口 403、不存在 id 404
+- **Notes**: 断言「备份不被用户删除影响 + 管理端只读 + 权限边界」；管理端页面 UI 走手测
+
 ## Traceability
 
 | Case | ADR 条款 | 规范小节 | 测试文件 |
@@ -139,3 +147,4 @@
 | TC-WR12 | 5 | 2.5 | 同上 |
 | TC-WR13 | 11 | 2.11 | `eval-research.js` |
 | TC-WR14 | 3 | 2.3 | `research-p0.test.js` |
+| TC-WR15 | 13 | 2.1, 2.2, 2.10, 2.12 | `research-p0.test.js` |

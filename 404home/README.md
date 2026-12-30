@@ -6,8 +6,15 @@
 
 仓库：https://github.com/Forty400/404Home  
 工程契约（SPDD）：[../docs/spdd/README.md](../docs/spdd/README.md)  
-智能检索技术说明：[docs/智能检索-技术说明.md](./docs/智能检索-技术说明.md)  
+智能检索技术说明（既有实现，非目标架构）：[docs/智能检索-技术说明.md](./docs/智能检索-技术说明.md)  
 Agent 工具闭环技术说明（工具 loop / SSE / 评测 / 轨迹）：[docs/agent-tool-loop-技术说明.md](./docs/agent-tool-loop-技术说明.md)
+
+## 阅读前必看 · 实现状态与规则真源
+
+- **规则真源是仓库根 [`AGENTS.md`](../AGENTS.md)**：检索架构、Agent/MCP 同源、口径红线、SPDD 顺序与验收门禁一律以它为准；与旧文档、旧 ADR 冲突时以它为准。各 AI 工具入口由 `node scripts/sync-agent-rules.mjs` 同步生成，改规则只改 `AGENTS.md`。
+- **本 README 的路径 B / C 与上面两份技术说明，描述的是 2026-12-28 已落地的既有实现**：关键词 + 向量 / RRF / LLM 精排，本地需 `EMBEDDING_STUB=1` 或 `EMBEDDING_API_KEY`，回填用 `npm run reindex:tools`。这些命令是当前**唯一可跑通**的方式，照着执行即可启动项目。
+- **检索的既定目标架构见 [`AGENTS.md` 第 1 节](../AGENTS.md#1-检索架构硬约束既定决策直接执行无需再向用户确认) 与 [`ADR-20261230-content-search-fts-tag.md`](../docs/spdd/2-adr决策/ADR-20261230-content-search-fts-tag.md)**：切片 + 标签 + SQLite FTS5 + 发布即同步索引；改造尚未落地，因此不要提前按目标口径改命令，也不要把既有向量链路写成对外技术卖点。
+- **异地启动**：先还原被 gitignore 的 `server/.env`（见腾讯文档《404Home 本地 API Key 与配置交接》第六节），再 `npm install` + `npm --prefix server install` + `npm run dev`；口径纪律与对外数字出处见 `AGENTS.md` 第 3、7 节。
 
 ## 先看路径 A · 流式试用（约 5 步）
 
@@ -72,11 +79,11 @@ Browser ──/api/chat/completions/stream (SSE)──► Koa ── llm adapter
 | 聊天仅服务端代理；无 Key / 余额不足有 code | [deepseek-chat](../docs/spdd/1-资产规范/404home-deepseek-chat.md) | [test-stack](../docs/spdd/2-adr决策/ADR-20261013-test-stack.md) | `server/test/chat-billing-p0.test.js` TC-01/02/03/06；前端不直连为**手测** |
 | SSE 流式 + LLM 适配层（≥2 provider 可配） | [deepseek-chat](../docs/spdd/1-资产规范/404home-deepseek-chat.md) | [ADR-20261109](../docs/spdd/2-adr决策/ADR-20261109-trial-sse-llm-adapter.md) | `server/test/chat-stream-p0.test.js` TC-S01…S05 |
 | 作品集窗口聚焦试用计费，冻结低信号扩张 | architecture 对外叙事段 | [portfolio-freeze](../docs/spdd/2-adr决策/ADR-20261015-portfolio-freeze.md)；流式局部解冻见 ADR-20261109 | 本 README · `/about` |
-| 工具实体切分 + 双路 RRF + LLM 精排 + MCP | [tool-rag-mcp](../docs/spdd/1-资产规范/404home-tool-rag-mcp.md) | [ADR-20261105](../docs/spdd/2-adr决策/ADR-20261105-tool-rag-mcp.md) | `server/test/smart-search-p0.test.js`；`npm run eval:recall` |
+| 工具实体切分 + 双路 RRF + LLM 精排 + MCP（既有实现，改造中；目标见 ADR-20261230） | [tool-rag-mcp](../docs/spdd/1-资产规范/404home-tool-rag-mcp.md) | [ADR-20261105](../docs/spdd/2-adr决策/ADR-20261105-tool-rag-mcp.md)；[ADR-20261230-content-search-fts-tag](../docs/spdd/2-adr决策/ADR-20261230-content-search-fts-tag.md) | `server/test/smart-search-p0.test.js`；`npm run eval:recall` |
 | 站内只读 Agent 闭环：手写 function-calling loop + 三工具 schema 与 MCP 同源 + `tool_choice:'none'` 收口 | [deepseek-chat §2.11/§2.26](../docs/spdd/1-资产规范/404home-deepseek-chat.md) | [ADR-20261224](../docs/spdd/2-adr决策/ADR-20261224-agent-tool-loop.md) | `server/test/agent-tools-p0.test.js` TC-AT01…06；`server/test/chat-agent-p0.test.js` TC-A01…A06 |
 | Agent 评测集 15 条 + 可复跑脚本（工具选择 / 多步 / 命中@3 / p95 / 成本 / 步数上限） | [deepseek-chat §2.27](../docs/spdd/1-资产规范/404home-deepseek-chat.md) | [ADR-20261224](../docs/spdd/2-adr决策/ADR-20261224-agent-tool-loop.md) | `server/test/eval-agent-p0.test.js` TC-E01…E04；`npm run eval:agent:stub` / `eval:agent` |
 | Agent 轨迹 UI：SSE `tool_call/tool_result` 增量 + 历史 `tool_trace` 回放 | [deepseek-chat §2.28](../docs/spdd/1-资产规范/404home-deepseek-chat.md) | [ADR-20261224](../docs/spdd/2-adr决策/ADR-20261224-agent-tool-loop.md) | `src/utils/agentTrace.spec.js`；`/trial` 手测 |
-| AI 研究员（`/research`）：复用同一 agent loop（`toolNames` 子集 + `maxSteps=8`）+ 5 skill + 来源确定性抽取 + 零依赖导出 md/doc/打印 PDF + SSRF 防护 | [web-research](../docs/spdd/1-资产规范/404home-web-research.md) | [ADR-20261230-web-research-report](../docs/spdd/2-adr决策/ADR-20261230-web-research-report.md) | `server/test/research-p0.test.js` TC-WR01…13；`npm run eval:research:stub` |
+| AI 研究员（`/research`）：复用同一 agent loop（`toolNames` 子集 + `maxSteps=8`）+ 5 skill + 来源确定性抽取 + 零依赖导出 md/doc/打印 PDF + SSRF 防护；报告 md 备份入库，管理端只读记录（`/admin/research`，Op8 方案已定待实现） | [web-research](../docs/spdd/1-资产规范/404home-web-research.md) | [ADR-20261230-web-research-report](../docs/spdd/2-adr决策/ADR-20261230-web-research-report.md) | `server/test/research-p0.test.js` TC-WR01…15（TC-WR15 待实现）；`npm run eval:research:stub` |
 | 路由懒加载；入口 vendor gzip **46.20 KiB**，`/trial` JS gzip **3.13 KiB**（2026-10-18 build） | architecture 规则 11 | [perf-baseline](../docs/spdd/2-adr决策/ADR-20261015-perf-baseline.md) | `npm run build` 输出；无 Lighthouse 门禁 |
 
 面试可口述的 3 个深故事：双角色 JWT、分账用分、邮箱缓存——上表可直接指到文件。
@@ -118,7 +125,7 @@ npm run dev
 
 - 地址：http://localhost:8080/admin
 - 默认账号：`admin` / `admin123`（见 `server/.env`，生产请修改）
-- 用途：工具/分类/文章 CMS；**用户加额**（作品集演示恢复额度）
+- 用途：工具/分类/文章 CMS；**用户加额**（作品集演示恢复额度）；**研究报告记录**（`/admin/research`，只读查看/导出用户产出的报告 md 备份，含用户已删记录；方案已定，待实现）
 
 ## 用户测试 / 评价（UAT）
 

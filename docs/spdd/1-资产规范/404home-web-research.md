@@ -5,20 +5,23 @@
 - Related boundary: `docs/spdd/3-测试边界/404home-web-research.md`
 - Related cases: `docs/spdd/4-测试条例/404home-web-research-cases.md`
 - Related canvas: `docs/spdd/canvases/20261230-web-research.md`
-- Updated: 2026-12-30
+- Updated: 2026-12-31
 
 ## 1. Scope
 
-覆盖 `/research` 的输入 → 检索（站内/联网/混合）→ 报告生成 → 落库 → 导出（md / doc / 打印 PDF）全链路。  
-不含：写操作工具、Multi-Agent、LangGraph/LangChain、完整 A2UI、报告发布到 `posts`、真 `.docx`、服务端 PDF 渲染、站内索引收录报告。
+覆盖 `/research` 的输入 → 检索（站内/联网/混合）→ 报告生成 → 落库（含 md 备份）→ 导出（md / doc / 打印 PDF）→ 用户历史 / 管理端只读记录（`/admin/research`）全链路。  
+不含：写操作工具、Multi-Agent、LangGraph/LangChain、完整 A2UI、报告发布到 `posts`、真 `.docx`、服务端 PDF 渲染、站内索引收录报告、admin 修改/删除报告备份。
 
 ## 2. Rules
 
 ### 2.1 入口与路由
 
 - 前端路由 `/research`，导航「AI 研究员」排在「DeepSeek 试用」之后；页面标题「AI 研究员」。
-- 接口前缀 `/api/research`：`GET /meta`、`POST /runs`（SSE）、`GET /reports`、`GET /reports/:id`、`DELETE /reports/:id`、`GET /reports/:id/export?format=md|doc`。
-- 全部写/读接口 `userRequired`（必须登录）；`meta` 也需登录（要返回余额与配额）。
+- 接口前缀 `/api/research`：
+  - 用户侧（`userRequired`）：`GET /meta`、`POST /runs`（SSE）、`GET /reports`、`GET /reports/:id`、`DELETE /reports/:id`（软删）、`GET /reports/:id/export?format=md|doc`。
+  - 管理端（`authRequired`，只读）：`GET /admin/reports?q=&limit=`、`GET /admin/reports/:id`、`GET /admin/reports/:id/export?format=md|doc`。
+- 用户侧全部写/读接口 `userRequired`（必须登录）；`meta` 也需登录（要返回余额与配额）；管理端接口只接受 admin JWT（未登录 401、普通用户 403）。
+- 管理后台入口：`/admin/research`「研究报告记录」（`AdminLayout` 菜单项，排在「对话用量」之后）。
 
 ### 2.2 数据表 `research_reports`
 
@@ -40,13 +43,16 @@ CREATE TABLE IF NOT EXISTS research_reports (
   cost_cents INTEGER NOT NULL DEFAULT 0,
   created_at TEXT NOT NULL DEFAULT (datetime('now')),
   updated_at TEXT NOT NULL DEFAULT (datetime('now')),
+  user_deleted_at TEXT,                     -- 用户软删时间；NULL = 用户侧可见
   FOREIGN KEY (user_id) REFERENCES users(id)
 );
 CREATE INDEX IF NOT EXISTS idx_research_reports_user ON research_reports(user_id, created_at);
 ```
 
 - 只增表不改旧表；`sources_json` / `tool_trace` 为 JSON 文本，读取时容错解析（坏行返回 `[]`）。
+- 旧库通过 `migrateResearchSchema()` 幂等补列 `user_deleted_at`（`PRAGMA table_info` 判断）。
 - 报告不进 `posts`、不进 `content_chunks/content_fts`。
+- `content_md` 即报告的 Markdown 备份（生成完成即写入，不依赖用户下载/保留）。
 
 ### 2.3 工具（shared/agent-tool-specs.json 同源）
 
@@ -121,13 +127,27 @@ CREATE INDEX IF NOT EXISTS idx_research_reports_user ON research_reports(user_id
 
 - 网页内容不可信：prompt 声明 + 工具结果 `untrusted:true`；只读工具；报告不触发任何写路径。
 - 导出 HTML 包装必须转义所有模型输出（`& < > " '`）。
-- 报告只读本人（`user_id = ctx.state.user.id`），越权 404（不泄露存在性）。
+- 报告只读本人（`user_id = ctx.state.user.id AND user_deleted_at IS NULL`），越权 404（不泄露存在性）；管理端接口只读全部报告（`authRequired`）。
 - 不新增依赖；外部调用全部有超时；`fetch` 不跟随自动重定向。
 
 ### 2.11 评测与口径
 
 - `npm run eval:research`（`--stub` 离线）：`research-golden.json` 8 条；指标 `source_citation_rate`、`tool_use_acc`、`avg_steps`、`p95_latency_ms`、`avg_cost_cents`、`degraded_count`；落盘 `server/data/eval/research-eval-latest.json`。
 - README/About/简历只写机制或真实落盘数字；不写「深度研究 / 全网调研」等夸大词。
+
+### 2.12 报告备份与管理端记录（2026-12-31，方案已定，代码待实现）
+
+- **备份**：报告生成完成时 `content_md`（md 备份）+ `sources_json` + `tool_trace` 落库；用户导出 md/doc 与管理员导出 md/doc 走同一个 `toMarkdown / toWordHtml`。
+- **用户删除 = 软删**：`DELETE /api/research/reports/:id` 仅 `UPDATE research_reports SET user_deleted_at = datetime('now'), updated_at = datetime('now') WHERE id = ? AND user_id = ? AND user_deleted_at IS NULL`；不物理删除行。
+  - 用户侧 `GET /reports`、`GET /reports/:id`、`GET /reports/:id/export` 全部过滤 `user_deleted_at IS NULL`；已软删的报告对用户返回 404，重复删除 404。
+  - 软删不影响 `usedToday` 计数（成本已发生）与扣费账本。
+- **管理端列表** `GET /api/research/admin/reports?q=&limit=`（`limit` 1–200，默认 100）：
+  - 返回 `{reports:[{id,user_id,email,title,query,skill,mode,status,steps,cost_cents,created_at,updated_at,user_deleted_at}], stats:{total,done,user_deleted,cost_cents}, limit}`。
+  - `q` 对 `users.email / title / query` 做 `LOWER(...) LIKE`；`LEFT JOIN users` 取邮箱；含用户已删记录（列表标 `user_deleted_at`）；列表不返回 `content_md`。
+- **管理端详情** `GET /api/research/admin/reports/:id`：`parseReportRow` 全量（`content_md / sources / tool_trace / email / user_deleted_at`），不存在 404。
+- **管理端导出** `GET /api/research/admin/reports/:id/export?format=md|doc`：复用 `sendExport`；`format` 非 `md|doc` → 400 `UNSUPPORTED_FORMAT`。
+- **管理端页面** `src/views/admin/ResearchReports.vue`（路由 `/admin/research`）：统计卡（报告总数 / 已完成 / 用户已删 / 累计扣费）、搜索、列表（含「用户已删」标记）、详情弹层（`MarkdownView` 渲染 md 备份 + 来源 + 可折叠工具轨迹 + 导出 md/doc）。
+- **边界**：管理端只读，不提供改报告 / 删备份 / 发布到 `posts`；报告仍不入站内索引。
 
 ## 3. Examples
 
@@ -143,8 +163,10 @@ CREATE INDEX IF NOT EXISTS idx_research_reports_user ON research_reports(user_id
 - `fetch_page` 允许 `http://127.0.0.1:8080/api/...` 或跟随 302 到内网。
 - 报告写进 `posts` 或自动发布。
 - 新增 `docx` / `puppeteer` 依赖来导出。
+- 用户删除报告时物理 `DELETE` 掉行（会丢失中台 md 备份）；或管理员改/删报告备份。
+- 管理端接口只校验登录不校验 `role==='admin'`（普通用户可读他人报告）。
 
 ## 4. Enforcement
 
-- Review：对照本规范 + ADR-20261230-web-research-report + 测试条例 `TC-WR01~13`。
+- Review：对照本规范 + ADR-20261230-web-research-report + 测试条例 `TC-WR01~15`。
 - 门禁：`npm --prefix server test` 全绿（新增 `research-p0.test.js`）；`npm run eval:research -- --stub` 可跑并落盘；`node scripts/sync-agent-rules.mjs --check` 通过。
